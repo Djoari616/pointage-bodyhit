@@ -307,6 +307,47 @@ var Calcul = (function () {
     });
   }
 
+  /**
+   * Pointage en un geste (raccourci iOS / bouton Action) : devine le bon pointage d'après l'état du jour et la position.
+   * @param demande 'AUTO' (arrivée/départ/domicile selon le contexte) ou 'PAUSE' (début/fin de pause)
+   * @return { type, lieu } ou { erreur }
+   */
+  var RAYON_CLUB_M = 500, RAYON_DOMICILE_M = 300;
+  function deciderPointage(evts, demande, lat, lon, reglages, maintenant) {
+    var jour = cleJour(maintenant);
+    var duJour = actifs(evts).filter(function (e) { return cleJour(e.t) === jour; });
+    var lieuCourant = null, enPause = false, dernier = duJour[duJour.length - 1];
+    duJour.forEach(function (e) {
+      if (e.type === 'ARRIVEE') lieuCourant = e.lieu;
+      if (e.type === 'DEPART' || e.type === 'RETOUR_DOMICILE' || e.type === 'DEPART_DOMICILE') lieuCourant = null;
+      if (e.type === 'PAUSE') enPause = true;
+      if (e.type === 'REPRISE') enPause = false;
+    });
+
+    if (demande === 'PAUSE') return { type: enPause ? 'REPRISE' : 'PAUSE', lieu: lieuCourant || '' };
+    if (enPause) return { type: 'REPRISE', lieu: lieuCourant || '' };
+
+    var gpsOk = isFinite(lat) && isFinite(lon);
+    var proche = gpsOk ? clubProche(lat, lon, reglages && reglages.clubsPerso) : null;
+    var clubIci = proche && proche.distanceM <= RAYON_CLUB_M ? proche.club.nom : null;
+    var dom = reglages && reglages.domicile;
+    var chezMoi = gpsOk && dom && dom.lat != null && haversineKm({ lat: lat, lon: lon }, dom) * 1000 <= RAYON_DOMICILE_M;
+
+    if (lieuCourant) {
+      if (clubIci && clubIci !== lieuCourant) return { type: 'ARRIVEE', lieu: clubIci }; // départ précédent oublié
+      if (chezMoi) return { type: 'RETOUR_DOMICILE' };                                   // départ du club oublié
+      return { type: 'DEPART', lieu: lieuCourant };
+    }
+    if (clubIci) return { type: 'ARRIVEE', lieu: clubIci };
+    if (chezMoi) {
+      var journeeFinie = !dernier || dernier.type === 'RETOUR_DOMICILE';
+      return { type: journeeFinie ? 'DEPART_DOMICILE' : 'RETOUR_DOMICILE' };
+    }
+    if (!gpsOk) return { erreur: 'Position GPS introuvable' };
+    return { erreur: 'Aucun club à moins de ' + RAYON_CLUB_M + ' m (le plus proche : ' + proche.club.nom + ', ' +
+      (proche.distanceM / 1000).toFixed(1) + ' km)' + (dom ? '' : '. Domicile pas encore enregistré dans l\'app') + '. Pointe depuis l\'app pour un autre lieu.' };
+  }
+
   function formatRepartition(obj) {
     return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; })
       .map(function (k) { return k + ' ' + hhmm(obj[k]); }).join(' · ');
@@ -316,7 +357,8 @@ var Calcul = (function () {
     CLUBS: CLUBS, MISSIONS: MISSIONS, LIBELLES: LIBELLES, CONTRAT_MIN: CONTRAT_MIN,
     cleJour: cleJour, heureLocale: heureLocale, lundiDe: lundiDe, ajouterJours: ajouterJours, cleSemaine: cleSemaine,
     hhmm: hhmm, club: club, clubProche: clubProche, haversineKm: haversineKm, km: km, position: position,
-    calculerJours: calculerJours, parSemaine: parSemaine, parMois: parMois, formatRepartition: formatRepartition
+    calculerJours: calculerJours, parSemaine: parSemaine, parMois: parMois, formatRepartition: formatRepartition,
+    deciderPointage: deciderPointage
   };
 })();
 

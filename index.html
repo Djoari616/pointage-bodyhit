@@ -195,7 +195,7 @@
 <script src="calcul.js"></script>
 <script>
 'use strict';
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var OFFSET_MS = 4 * 3600 * 1000;
 var RAYON_CLUB_M = 400;
 
@@ -398,7 +398,7 @@ function renderJour() {
   $('jour-evts').innerHTML = liste.map(function (e) {
     return '<div class="item tap" data-id="' + e.id + '"><span class="h">' + Calcul.heureLocale(e.t) + '</span><div class="grow"><div>' +
       esc(Calcul.LIBELLES[e.type]) + (e.lieu ? ' · <b>' + esc(e.lieu) + '</b>' : '') + '</div><div class="small mute">' +
-      [e.mission, e.note, e.manuel ? 'saisi à la main' : (e.acc != null ? 'GPS ±' + e.acc + ' m' : (e.gps || ''))].filter(Boolean).map(esc).join(' · ') +
+      [e.mission, e.note, e.source === 'raccourci' ? '⚡︎ raccourci' : '', e.manuel ? 'saisi à la main' : (e.acc != null ? 'GPS ±' + e.acc + ' m' : (e.gps || ''))].filter(Boolean).map(esc).join(' · ') +
       '</div></div><span class="mute">›</span></div>';
   }).join('') || '<div class="item mute">Aucun pointage</div>';
 }
@@ -509,7 +509,7 @@ async function synchroniser(silencieux) {
   var lot = evts.filter(function (e) { return ids.indexOf(e.id) >= 0; });
   try {
     var r = await fetch(reglages.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ code: reglages.code, evenements: lot, reglages: { domicile: reglages.domicile } }) });
+      body: JSON.stringify({ code: reglages.code, evenements: lot, reglages: { domicile: reglages.domicile, clubsPerso: reglages.clubsPerso } }) });
     var j = await r.json();
     if (!j.ok) throw new Error(j.erreur);
     aEnvoyer = aEnvoyer.filter(function (id) { return ids.indexOf(id) < 0; });
@@ -529,20 +529,28 @@ function majSync() {
   el.textContent = aEnvoyer.length ? '⏳ ' + aEnvoyer.length + ' pointage(s) en attente d\'envoi' : '☁︎ À jour' + (d ? ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
 }
 
-async function restaurer() {
-  if (!reglages.url || !reglages.code) return toast('Configure d\'abord le Sheet');
+/** Récupère depuis le Sheet les pointages faits ailleurs (raccourci iOS, bouton Action…) et les fusionne */
+var derniereRecup = 0;
+async function recuperer(silencieux) {
+  if (!reglages.url || !reglages.code) { if (!silencieux) toast('Configure d\'abord le Sheet'); return; }
+  if (silencieux && Date.now() - derniereRecup < 15000) return;
+  derniereRecup = Date.now();
   try {
     var r = await fetch(reglages.url + '?action=tout&code=' + encodeURIComponent(reglages.code));
     var j = await r.json(); if (!j.ok) throw new Error(j.erreur);
     var n = 0;
     j.evenements.forEach(function (e) {
+      if (aEnvoyer.indexOf(e.id) >= 0) return; // modification locale pas encore envoyée : elle gagne
       var i = evts.findIndex(function (x) { return x.id === e.id; });
       if (i < 0) { evts.push(e); n++; }
       else if ((e.maj || 0) > (evts[i].maj || 0)) { evts[i] = e; n++; }
     });
-    sauver(); rafraichir(); toast('✓ ' + n + ' pointage(s) récupéré(s)');
-  } catch (e) { toast('⚠︎ ' + (e.message || e)); }
+    if (n) { sauver(); rafraichir(); }
+    if (!silencieux) toast('✓ ' + n + ' pointage(s) récupéré(s)');
+    else if (n) toast('☁︎ ' + n + ' pointage(s) du raccourci récupéré(s)');
+  } catch (e) { if (!silencieux) toast('⚠︎ ' + (e.message || e)); }
 }
+function restaurer() { return recuperer(false); }
 
 function exporterCSV() {
   var lignes = [['date', 'heure', 'type', 'lieu', 'mission', 'note', 'latitude', 'longitude', 'precision_m', 'manuel']];
@@ -643,13 +651,13 @@ $('calib').onclick = async function (e) {
 $('btn-csv').onclick = exporterCSV;
 $('btn-restore').onclick = restaurer;
 
-window.addEventListener('online', function () { synchroniser(true); });
-document.addEventListener('visibilitychange', function () { if (!document.hidden) { rafraichir(); synchroniser(true); } });
+window.addEventListener('online', function () { synchroniser(true); recuperer(true); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { rafraichir(); synchroniser(true).then(function () { recuperer(true); }); } });
 setInterval(function () { if (!document.hidden && (pageActive === 'pointer' || pageActive === 'jour')) rafraichir(); }, 30000);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 rafraichir();
-synchroniser(true);
+synchroniser(true).then(function () { recuperer(true); });
 </script>
 </body>
 </html>

@@ -5,199 +5,352 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pointage">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Pointage BODYHIT</title>
 <style>
+/* ============ Couleurs système iOS (clair / sombre automatiques) ============ */
+:root {
+  --bg: #F2F2F7;            /* systemGroupedBackground */
+  --cell: #FFFFFF;          /* secondarySystemGroupedBackground */
+  --fill: rgba(120,120,128,.12);  /* tertiarySystemFill */
+  --fill-2: rgba(120,120,128,.2);
+  --label: #000000;
+  --label-2: rgba(60,60,67,.6);
+  --label-3: rgba(60,60,67,.3);
+  --sep: rgba(60,60,67,.29);
+  --red: #FF3B30; --orange: #FF9500; --green: #34C759; --blue: #007AFF; --gray: #8E8E93;
+  --tint: var(--red);
+  --glass: rgba(255,255,255,.62);
+  --glass-edge: rgba(255,255,255,.7);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.06);
+  --ring-track: rgba(255,59,48,.14);
+  --safe-t: env(safe-area-inset-top); --safe-b: env(safe-area-inset-bottom);
+  --spring: cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b0b0c; --card: #17171a; --card2: #202024; --line: #2c2c31;
-    --txt: #f4f4f5; --mute: #9a9aa3; --acc: #ff3b30; --ok: #30d158; --warn: #ffd60a; --info: #64d2ff;
-    --r: 18px; --safe-b: env(safe-area-inset-bottom); --safe-t: env(safe-area-inset-top);
+    --bg: #000000; --cell: #1C1C1E; --fill: rgba(118,118,128,.24); --fill-2: rgba(118,118,128,.36);
+    --label: #FFFFFF; --label-2: rgba(235,235,245,.6); --label-3: rgba(235,235,245,.3); --sep: rgba(84,84,88,.65);
+    --red: #FF453A; --orange: #FF9F0A; --green: #30D158; --blue: #0A84FF; --gray: #8E8E93;
+    --glass: rgba(44,44,46,.55); --glass-edge: rgba(255,255,255,.12);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,.5);
+    --ring-track: rgba(255,69,58,.22);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--txt);
-    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
-  body { padding: calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 92px); min-height: 100vh; }
-  h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 8px 0 14px; }
-  h1 b { font-weight: 900; } h1 span { font-weight: 300; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 22px 4px 8px; font-weight: 600; }
-  .card { background: var(--card); border-radius: var(--r); padding: 16px; margin-bottom: 12px; }
-  .row { display: flex; align-items: center; gap: 10px; }
-  .between { justify-content: space-between; }
-  .mute { color: var(--mute); } .small { font-size: 13px; } .big { font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .num { font-variant-numeric: tabular-nums; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--card2); font-size: 13px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); }
-  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.acc { background: var(--acc); } .dot.info { background: var(--info); }
+  html .sheet { --bg: #1C1C1E; --cell: #2C2C2E; }               /* surfaces « élevées » iOS en mode sombre */
+  html .island { box-shadow: 0 0 0 .5px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.5); }
+}
 
-  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
-  .btn { width: 100%; padding: 18px; border-radius: var(--r); font-size: 18px; font-weight: 700; background: var(--card2); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .btn.primary { background: var(--acc); color: #fff; }
-  .btn.ok { background: var(--ok); color: #04210c; }
-  .btn.ghost { background: transparent; border: 1px solid var(--line); font-weight: 600; font-size: 16px; padding: 14px; }
-  .btn:active { transform: scale(.98); opacity: .9; }
-  .btn[disabled] { opacity: .5; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid2 .btn { margin: 0; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--label); background: var(--bg);
+  font: 17px/1.29 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: -.41px; -webkit-font-smoothing: antialiased;
+  padding: calc(var(--safe-t) + 6px) 16px calc(var(--safe-b) + 110px);
+  min-height: 100dvh; -webkit-user-select: none; user-select: none;
+}
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+button { font: inherit; color: inherit; letter-spacing: inherit; border: 0; background: none; cursor: pointer; padding: 0; touch-action: manipulation; }
+@media (hover: hover) { button.row:hover, .tap:hover, .chip:hover, .stepper button:hover { background-color: var(--fill); } .btn:hover { filter: brightness(1.06); } }
+h1, h2 { text-wrap: balance; }
+select { background-color: transparent; color: inherit; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 60%, transparent); outline-offset: 2px; border-radius: 10px; }
+.num { font-variant-numeric: tabular-nums; }
+.rounded { font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
 
-  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(18,18,20,.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid var(--line); padding: 6px 4px calc(var(--safe-b) + 6px); z-index: 10; }
-  nav button { flex: 1; background: none; padding: 6px 0; font-size: 11px; color: var(--mute); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  nav button svg { width: 24px; height: 24px; }
-  nav button.on { color: var(--acc); }
-  .page { display: none; } .page.on { display: block; }
+/* ============ Titres ============ */
+.large-title { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .37px; margin: 8px 4px 2px; }
+.subtitle { font-size: 15px; color: var(--label-2); margin: 0 4px 18px; letter-spacing: -.24px; }
+.subtitle::first-letter, .cap::first-letter { text-transform: uppercase; }
+.section-head { font-size: 13px; color: var(--label-2); margin: 26px 16px 7px; letter-spacing: -.08px; }
+.section-foot { font-size: 13px; color: var(--label-2); margin: 7px 16px 0; line-height: 1.38; letter-spacing: -.08px; }
 
-  .list { background: var(--card); border-radius: var(--r); overflow: hidden; margin-bottom: 12px; }
-  .item { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
-  .item:last-child { border-bottom: 0; }
-  .item .h { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 48px; }
-  .item .grow { flex: 1; min-width: 0; }
-  .item.tap:active { background: var(--card2); }
-  .seg { border-left: 3px solid var(--line); padding-left: 10px; margin: 6px 0; }
-  .seg.presence { border-color: var(--acc); } .seg.trajet { border-color: var(--info); } .seg.trajet_domicile { border-color: var(--mute); } .seg.pause { border-color: var(--warn); }
+/* ============ Listes groupées (style Réglages) ============ */
+.group { background: var(--cell); border-radius: 12px; overflow: hidden; }
+.row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 11px 16px; width: 100%; text-align: left; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--sep); }
+.row.indent + .row.indent::before { left: 60px; }
+.row .grow { flex: 1; min-width: 0; }
+.row .val { color: var(--label-2); text-align: right; }
+.row .sub { font-size: 13px; color: var(--label-2); margin-top: 2px; letter-spacing: -.08px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .chev { width: 8px; height: 13px; color: var(--label-3); flex: none; }
+button.row:active, .tap:active { background: var(--fill); }
+.row .check { color: var(--tint); font-weight: 600; visibility: hidden; }
+.row[aria-checked="true"] .check { visibility: visible; }
+.row.danger { color: var(--red); justify-content: center; }
+.row.action { color: var(--blue); }
+.time { font-weight: 600; min-width: 46px; }
+.badge { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; flex: none; color: #fff; }
+.badge svg { width: 18px; height: 18px; }
 
-  .bar { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; position: relative; }
-  .bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
-  .bar i.over { background: var(--warn); }
-  .alert { background: rgba(255,214,10,.12); color: var(--warn); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+/* ============ Aujourd'hui : anneau ============ */
+.hero { display: grid; place-items: center; margin: 4px 0 18px; }
+.ring { position: relative; width: 236px; height: 236px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 22; stroke-linecap: round; }
+.ring .track { stroke: var(--ring-track); }
+.ring .prog { stroke: var(--tint); transition: stroke-dashoffset .9s var(--spring), stroke .3s; }
+.ring .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .chrono { font-size: 54px; font-weight: 700; letter-spacing: -1px; line-height: 1; }
+.ring .of { font-size: 15px; color: var(--label-2); margin-top: 6px; }
+.status { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 15px; font-weight: 600; letter-spacing: -.24px; text-align: center; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray); flex: none; }
+.status .dot.live { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.status-sub { font-size: 13px; color: var(--label-2); margin-top: 3px; text-align: center; }
 
-  .nav-date { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .nav-date button { background: var(--card); width: 44px; height: 44px; border-radius: 50%; font-size: 20px; }
-  .nav-date div { font-weight: 700; text-align: center; }
-  .nav-date div::first-letter, .cap::first-letter { text-transform: uppercase; }
+/* ============ Boutons ============ */
+.actions { display: grid; gap: 10px; margin-bottom: 8px; }
+.actions .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn {
+  height: 52px; border-radius: 26px; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--fill); color: var(--label); transition: transform .2s var(--spring), opacity .2s;
+}
+.btn svg { width: 20px; height: 20px; }
+.btn.prominent { background: var(--tint); color: #fff; box-shadow: 0 6px 20px color-mix(in srgb, var(--tint) 35%, transparent); }
+.btn:active { transform: scale(.96); }
+.btn[disabled] { opacity: .45; }
+.alert { display: flex; gap: 10px; align-items: flex-start; background: color-mix(in srgb, var(--orange) 14%, var(--cell)); border-radius: 12px; padding: 12px 14px; font-size: 15px; letter-spacing: -.24px; margin-bottom: 12px; }
+.alert svg { width: 20px; height: 20px; color: var(--orange); flex: none; margin-top: 1px; }
 
-  /* feuille modale */
-  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20; display: none; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 22px 22px 0 0; z-index: 21;
-    padding: 10px 16px calc(var(--safe-b) + 16px); max-height: 88vh; overflow-y: auto; transform: translateY(105%); transition: transform .25s ease; }
-  .sheet.on { transform: none; } .sheet-bg.on { display: block; }
-  .sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
-  .sheet h3 { margin: 4px 0 12px; font-size: 20px; }
-  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .choice { padding: 10px 14px; border-radius: 12px; background: var(--card2); font-size: 15px; font-weight: 600; }
-  .choice.on { background: var(--acc); color: #fff; }
-  .choice.near { outline: 2px solid var(--ok); }
-  label { display: block; font-size: 13px; color: var(--mute); margin: 10px 2px 6px; }
-  input, select, textarea { width: 100%; font: inherit; color: var(--txt); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  input:focus, textarea:focus { outline: 2px solid var(--acc); border-color: transparent; }
+/* ============ Contrôle de période ============ */
+.stepper { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; }
+.stepper .label { font-size: 15px; font-weight: 600; text-align: center; letter-spacing: -.24px; }
+.stepper .label::first-letter { text-transform: uppercase; }
+.stepper button { width: 36px; height: 36px; border-radius: 18px; background: var(--fill); display: grid; place-items: center; color: var(--tint); }
+.stepper svg { width: 14px; height: 14px; }
 
-  .toast { position: fixed; left: 50%; top: calc(var(--safe-t) + 12px); transform: translate(-50%, -150%); background: var(--txt); color: var(--bg);
-    padding: 10px 16px; border-radius: 99px; font-weight: 600; z-index: 30; transition: transform .25s; font-size: 15px; max-width: 90vw; text-align: center; }
-  .toast.on { transform: translate(-50%, 0); }
-  .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
-  .kv:last-child { border: 0; }
-  .center { text-align: center; }
+/* ============ Stats ============ */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--cell); border-radius: 12px; padding: 12px 14px; }
+.stat .k { font-size: 13px; color: var(--label-2); letter-spacing: -.08px; }
+.stat .v { font-size: 28px; font-weight: 700; margin-top: 2px; letter-spacing: -.5px; }
+.stat .v small { font-size: 15px; font-weight: 600; color: var(--label-2); margin-left: 2px; letter-spacing: -.24px; }
+.big-stat { background: var(--cell); border-radius: 12px; padding: 14px 16px 12px; margin-bottom: 10px; }
+.big-stat .v { font-size: 40px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
+.bar { height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; margin: 10px 0 2px; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--green); transition: width .6s var(--spring); }
+.bar i.over { background: var(--orange); }
+.meter { margin: 2px 0 12px; }
+.meter:last-child { margin-bottom: 2px; }
+.meter .line { display: flex; justify-content: space-between; font-size: 15px; letter-spacing: -.24px; }
+.meter .bar { height: 6px; margin-top: 6px; }
+.meter .bar i { background: var(--tint); }
+.empty { color: var(--label-2); text-align: center; padding: 28px 16px; font-size: 15px; }
+
+/* ============ Chronologie du jour ============ */
+.timeline .row { align-items: flex-start; }
+.timeline .rail { width: 4px; align-self: stretch; border-radius: 2px; flex: none; margin: 2px 0; }
+
+/* ============ Barre d'onglets Liquid Glass ============ */
+nav.tabbar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b) + 10px); z-index: 10;
+  display: flex; gap: 2px; padding: 5px; border-radius: 32px; width: min(calc(100% - 32px), 400px);
+  background: var(--glass); border: .5px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+nav.tabbar button {
+  flex: 1; height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 10px; font-weight: 600; letter-spacing: .1px; color: var(--label); transition: background .25s var(--spring), color .25s;
+}
+nav.tabbar svg { width: 25px; height: 25px; }
+nav.tabbar button[aria-selected="true"] { color: var(--tint); background: var(--fill); }
+.page { display: none; } .page.on { display: block; animation: fade .25s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+
+/* ============ Feuille modale iOS ============ */
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 20; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.sheet-bg.on { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--bg);
+  border-radius: 14px 14px 0 0; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 16px calc(var(--safe-b) + 20px); transform: translateY(105%); transition: transform .42s var(--spring);
+}
+.sheet.on { transform: none; }
+.sheet .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--fill-2); margin: 6px auto 0; }
+.sheet .bar-top { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 0 12px; background: var(--bg); }
+.sheet .bar-top h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+.sheet .bar-top .cancel { justify-self: start; color: var(--tint); }
+.sheet .bar-top .done { justify-self: end; color: var(--tint); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 34px; padding: 0 14px; border-radius: 17px; background: var(--cell); font-size: 15px; font-weight: 500; letter-spacing: -.24px; }
+.chip[aria-checked="true"] { background: var(--tint); color: #fff; }
+.field { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; position: relative; }
+.field + .field::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--sep); }
+.field label { flex: none; min-width: 72px; }
+.field input, .field select, .row input {
+  flex: 1; min-width: 0; border: 0; background: none; color: var(--label-2); font: inherit; letter-spacing: inherit; text-align: right; padding: 12px 0;
+  -webkit-appearance: none; appearance: none;
+}
+.field input:focus, .row input:focus { outline: none; color: var(--label); }
+.input-full { width: 100%; border: 0; background: var(--cell); color: var(--label); font: inherit; letter-spacing: inherit; padding: 13px 16px; border-radius: 12px; }
+.input-full:focus { outline: 2px solid var(--blue); }
+.gps-note { font-size: 13px; color: var(--label-2); margin: 0 16px 10px; display: flex; gap: 6px; align-items: center; letter-spacing: -.08px; }
+.gps-note svg { width: 14px; height: 14px; color: var(--green); flex: none; }
+
+/* ============ Notification façon Dynamic Island ============ */
+.island {
+  position: fixed; top: calc(var(--safe-t) + 8px); left: 50%; z-index: 40;
+  transform: translateX(-50%); width: 126px; height: 37px; border-radius: 19px; background: #000; color: #fff;
+  display: flex; align-items: center; gap: 10px; padding: 0 18px; overflow: hidden; opacity: 0; pointer-events: none;
+  transition: width .5s var(--spring), height .5s var(--spring), border-radius .5s var(--spring), opacity .2s;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.island.on { opacity: 1; width: min(calc(100% - 24px), 370px); height: 64px; border-radius: 32px; }
+.island .ic { width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; flex: none; opacity: 0; transition: opacity .25s .15s; }
+.island .ic svg { width: 18px; height: 18px; }
+.island .tx { font-size: 15px; font-weight: 600; letter-spacing: -.24px; line-height: 1.25; opacity: 0; transition: opacity .25s .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.island .tx small { display: block; font-weight: 400; color: rgba(255,255,255,.6); font-size: 13px; }
+.island.on .ic, .island.on .tx { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
 
-<!-- ================= POINTER ================= -->
-<section class="page on" id="p-pointer">
-  <h1><b>BODY</b><span>HIT</span> · Pointage</h1>
-  <div class="card" id="etat"></div>
-  <div id="actions"></div>
-  <div class="row between small mute" style="margin-top:6px">
-    <span id="sync-etat"></span>
-    <button class="pill" id="btn-sync">Synchroniser</button>
+<!-- Icônes (dessinées dans l'esprit SF Symbols) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5.2l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-7M10 20V5M15 20v-9M20 20v-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17.5l5.5-5.5 4 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7.5h5.5V13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.3 3.5h3.4l.5 2.3 1.6.9 2.2-.8 1.7 2.9-1.7 1.6v1.8l1.7 1.6-1.7 2.9-2.2-.8-1.6.9-.5 2.3h-3.4l-.5-2.3-1.6-.9-2.2.8-1.7-2.9 1.7-1.6v-1.8L4.1 8.8l1.7-2.9 2.2.8 1.6-.9.5-2.3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21Z" fill="currentColor"/><circle cx="12" cy="9.8" r="2.4" fill="var(--pin-hole, #fff)"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M3.5 12h17v4.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V12Z" fill="currentColor"/><path d="M6 17.5V19M18 17.5V19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z" fill="currentColor"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.2a2 2 0 0 1 3.4 0l7.6 13.2a2 2 0 0 1-1.7 3H4.4a2 2 0 0 1-1.7-3l7.6-13.2Z" fill="currentColor"/><path d="M12 9.5v4.2" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="var(--cell)"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 14 14"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 14 14"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.7A3.7 3.7 0 0 1 17.5 18.5H7Z" fill="currentColor"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6l1-8Z" fill="currentColor"/></symbol>
+</svg>
+
+<!-- ================= AUJOURD'HUI ================= -->
+<main>
+<section class="page on" id="p-pointer" aria-labelledby="t-auj">
+  <h1 class="large-title" id="t-auj">Aujourd'hui</h1>
+  <p class="subtitle" id="auj-date"></p>
+  <div class="hero">
+    <div class="ring" role="img" id="ring" aria-label="">
+      <svg viewBox="0 0 236 236" aria-hidden="true"><circle class="track" cx="118" cy="118" r="105"/><circle class="prog" id="ring-prog" cx="118" cy="118" r="105" stroke-dasharray="659.7" stroke-dashoffset="659.7"/></svg>
+      <div class="center"><div class="chrono rounded num" id="chrono">0:00</div><div class="of">sur 7 h</div></div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span></span></div>
+    <div class="status-sub" id="status-sub"></div>
+  </div>
+  <div id="alertes"></div>
+  <div class="actions" id="actions"></div>
+  <div class="section-head">Cette semaine</div>
+  <div class="group">
+    <button class="row tap" id="go-semaine"><span class="grow">Heures travaillées</span><span class="val num" id="auj-sem"></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <div class="row"><span class="grow">Km pro aujourd'hui</span><span class="val num" id="auj-km"></span></div>
+    <button class="row tap" id="btn-sync"><span class="grow">Google Sheet</span><span class="val" id="sync-etat"></span></button>
   </div>
 </section>
 
 <!-- ================= JOUR ================= -->
-<section class="page" id="p-jour">
-  <h1>Journée</h1>
-  <div class="nav-date"><button data-dj="-1">‹</button><div id="jour-titre"></div><button data-dj="1">›</button></div>
-  <div class="card" id="jour-resume"></div>
-  <h2>Déroulé</h2>
-  <div class="card" id="jour-segments"></div>
-  <h2>Pointages</h2>
-  <div class="list" id="jour-evts"></div>
-  <button class="btn ghost" id="btn-ajout">+ Ajouter un pointage oublié</button>
+<section class="page" id="p-jour" aria-labelledby="t-jour">
+  <h1 class="large-title" id="t-jour">Journée</h1>
+  <p class="subtitle">Ce que tu as fait, heure par heure</p>
+  <div class="stepper"><button data-dj="-1" aria-label="Jour précédent"><svg><use href="#i-left"/></svg></button><div class="label" id="jour-titre"></div><button data-dj="1" aria-label="Jour suivant"><svg><use href="#i-right"/></svg></button></div>
+  <div id="jour-resume"></div>
+  <div class="section-head">Déroulé</div>
+  <div class="group timeline" id="jour-segments"></div>
+  <div class="section-head">Pointages</div>
+  <div class="group" id="jour-evts"></div>
+  <div class="group" style="margin-top:12px"><button class="row action tap" id="btn-ajout">Ajouter un pointage oublié</button></div>
 </section>
 
 <!-- ================= SEMAINE ================= -->
-<section class="page" id="p-semaine">
-  <h1>Semaine</h1>
-  <div class="nav-date"><button data-ds="-1">‹</button><div id="sem-titre"></div><button data-ds="1">›</button></div>
-  <div class="card" id="sem-resume"></div>
-  <h2>Jours</h2>
-  <div class="list" id="sem-jours"></div>
-  <h2>Heures supplémentaires</h2>
-  <div class="card">
-    <div class="small mute">Contrat art. 5 : les heures sup sont faites à la demande de l'employeur. Note qui les a demandées et pourquoi.</div>
-    <label for="hs-note">Demandées par / motif</label>
-    <input id="hs-note" placeholder="Ex. Directeur Réseau – remplacement St-Pierre">
-    <button class="btn ghost" id="btn-hs" style="margin-top:10px">Enregistrer</button>
-  </div>
+<section class="page" id="p-semaine" aria-labelledby="t-sem">
+  <h1 class="large-title" id="t-sem">Semaine</h1>
+  <p class="subtitle">Comparé aux 35 h de ton contrat</p>
+  <div class="stepper"><button data-ds="-1" aria-label="Semaine précédente"><svg><use href="#i-left"/></svg></button><div class="label" id="sem-titre"></div><button data-ds="1" aria-label="Semaine suivante"><svg><use href="#i-right"/></svg></button></div>
+  <div id="sem-resume"></div>
+  <div class="section-head">Jours</div>
+  <div class="group" id="sem-jours"></div>
+  <div class="section-head">Heures supplémentaires demandées par</div>
+  <div class="group"><div class="row"><input id="hs-note" name="hs" autocomplete="off" style="text-align:left;color:var(--label)" placeholder="Ex. Directeur Réseau, remplacement St-Pierre…" aria-label="Heures sup demandées par"></div></div>
+  <p class="section-foot">Ton contrat (art. 5) prévoit des heures sup à la demande de l'employeur. Note qui les a demandées pour en garder la trace.</p>
+  <div class="group" style="margin-top:12px"><button class="row action tap" id="btn-hs">Enregistrer</button></div>
 </section>
 
 <!-- ================= MOIS ================= -->
-<section class="page" id="p-mois">
-  <h1>Mois</h1>
-  <div class="nav-date"><button data-dm="-1">‹</button><div id="mois-titre"></div><button data-dm="1">›</button></div>
-  <div class="card" id="mois-resume"></div>
-  <h2>Temps par club</h2>
-  <div class="card" id="mois-lieux"></div>
-  <h2>Temps par mission</h2>
-  <div class="card" id="mois-missions"></div>
-  <h2>Semaines</h2>
-  <div class="list" id="mois-semaines"></div>
+<section class="page" id="p-mois" aria-labelledby="t-mois">
+  <h1 class="large-title" id="t-mois">Mois</h1>
+  <p class="subtitle">Heures, kilomètres et répartition</p>
+  <div class="stepper"><button data-dm="-1" aria-label="Mois précédent"><svg><use href="#i-left"/></svg></button><div class="label" id="mois-titre"></div><button data-dm="1" aria-label="Mois suivant"><svg><use href="#i-right"/></svg></button></div>
+  <div id="mois-resume"></div>
+  <div class="section-head">Temps par club</div>
+  <div class="group" style="padding:14px 16px" id="mois-lieux"></div>
+  <div class="section-head">Temps par mission</div>
+  <div class="group" style="padding:14px 16px" id="mois-missions"></div>
+  <div class="section-head">Semaines</div>
+  <div class="group" id="mois-semaines"></div>
 </section>
 
 <!-- ================= RÉGLAGES ================= -->
-<section class="page" id="p-reglages">
-  <h1>Réglages</h1>
-  <h2>Google Sheet</h2>
-  <div class="card">
-    <label for="r-url">URL de l'application Apps Script (…/exec)</label>
-    <input id="r-url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://script.google.com/macros/s/…/exec">
-    <label for="r-code">Code secret</label>
-    <input id="r-code" autocapitalize="off" autocorrect="off" placeholder="affiché par la fonction installer()">
-    <div class="grid2" style="margin-top:12px">
-      <button class="btn ghost" id="btn-save-sheet">Enregistrer</button>
-      <button class="btn ghost" id="btn-test">Tester</button>
-    </div>
+<section class="page" id="p-reglages" aria-labelledby="t-reg">
+  <h1 class="large-title" id="t-reg">Réglages</h1>
+  <p class="subtitle">Connexion, domicile et clubs</p>
+  <div class="section-head">Google Sheet</div>
+  <div class="group">
+    <div class="field"><label for="r-url">URL</label><input id="r-url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…/exec"></div>
+    <div class="field"><label for="r-code">Code</label><input id="r-code" name="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code secret…"></div>
   </div>
-  <h2>Domicile</h2>
-  <div class="card">
-    <div id="dom-etat" class="small"></div>
-    <button class="btn ghost" id="btn-dom" style="margin-top:10px">📍 Je suis chez moi : enregistrer ma position</button>
-    <div class="small mute">Sert seulement à calculer les km domicile ↔ club, comptés à part. Reste sur ton téléphone et dans ton Sheet.</div>
+  <div class="group" style="margin-top:12px">
+    <button class="row action tap" id="btn-test">Tester la connexion</button>
+    <button class="row action tap" id="btn-save-sheet">Enregistrer</button>
   </div>
-  <h2>Position des clubs</h2>
-  <div class="card">
-    <div class="small mute">Positions calculées d'après les adresses. Une fois sur place, appuie sur le club pour enregistrer sa position exacte et améliorer la détection.</div>
-    <div class="choices" id="calib" style="margin-top:12px"></div>
+  <div class="section-head">Domicile</div>
+  <div class="group">
+    <button class="row tap indent" id="btn-dom"><span class="badge" style="background:var(--green)"><svg><use href="#i-house"/></svg></span><span class="grow">Je suis chez moi<div class="sub" id="dom-etat"></div></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div>
-  <h2>Données</h2>
-  <div class="card">
-    <button class="btn ghost" id="btn-csv">Exporter en CSV</button>
-    <button class="btn ghost" id="btn-restore">Récupérer l'historique depuis le Sheet</button>
-    <div class="small mute center" id="version"></div>
+  <p class="section-foot">Sert à calculer les km domicile ↔ club, comptés à part et jamais en temps de travail. Ta position reste sur ton iPhone et dans ton Sheet.</p>
+  <div class="section-head">Position des clubs</div>
+  <div class="group" id="calib"></div>
+  <p class="section-foot">Une fois dans un club, touche son nom pour enregistrer sa position exacte. La détection automatique sera plus précise.</p>
+  <div class="section-head">Données</div>
+  <div class="group">
+    <button class="row action tap" id="btn-restore">Récupérer l'historique du Sheet</button>
+    <button class="row action tap" id="btn-csv">Exporter en CSV</button>
   </div>
+  <p class="section-foot" id="version"></p>
 </section>
+</main>
 
-<nav>
-  <button data-p="pointer" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pointer</button>
-  <button data-p="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Jour</button>
-  <button data-p="semaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg>Semaine</button>
-  <button data-p="mois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l5-5 4 3 7-7"/></svg>Mois</button>
-  <button data-p="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 11H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+<nav class="tabbar" role="tablist" aria-label="Sections">
+  <button role="tab" data-p="pointer" aria-selected="true"><svg aria-hidden="true"><use href="#i-clock"/></svg>Aujourd'hui</button>
+  <button role="tab" data-p="jour" aria-selected="false"><svg aria-hidden="true"><use href="#i-cal"/></svg>Jour</button>
+  <button role="tab" data-p="semaine" aria-selected="false"><svg aria-hidden="true"><use href="#i-bars"/></svg>Semaine</button>
+  <button role="tab" data-p="mois" aria-selected="false"><svg aria-hidden="true"><use href="#i-trend"/></svg>Mois</button>
+  <button role="tab" data-p="reglages" aria-selected="false"><svg aria-hidden="true"><use href="#i-gear"/></svg>Réglages</button>
 </nav>
 
 <div class="sheet-bg" id="sheet-bg"></div>
-<div class="sheet" id="sheet"><div class="grip"></div><div id="sheet-body"></div></div>
-<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grabber"></div><div id="sheet-body"></div></div>
+<div class="island" id="island" role="status" aria-live="polite"><span class="ic" id="island-ic"></span><span class="tx" id="island-tx"></span></div>
 
 <script src="calcul.js"></script>
 <script>
 'use strict';
-var VERSION = '1.1.0';
-var OFFSET_MS = 4 * 3600 * 1000;
+var VERSION = '1.2.0';
 var RAYON_CLUB_M = 400;
+var OBJECTIF_JOUR_MIN = 7 * 60;
 
 /* ================= Stockage local ================= */
 var S = {
@@ -205,7 +358,7 @@ var S = {
   set: function (k, v) { localStorage.setItem('pb_' + k, JSON.stringify(v)); }
 };
 var evts = S.get('evts', []);
-var aEnvoyer = S.get('queue', []);   // ids pas encore envoyés au Sheet
+var aEnvoyer = S.get('queue', []);
 var reglages = S.get('reglages', { url: '', code: '', domicile: null, clubsPerso: {} });
 reglages.clubsPerso = reglages.clubsPerso || {};
 
@@ -213,28 +366,29 @@ function sauver() { S.set('evts', evts); S.set('queue', aEnvoyer); S.set('reglag
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 function $(id) { return document.getElementById(id); }
+function ico(n) { return '<svg aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+var CHEV = '<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>';
 var H = Calcul.hhmm;
+function hh(min) { var m = Math.round(min); return m < 60 ? m + ' min' : H(m); }
+
+var COULEUR = { presence: 'var(--red)', trajet: 'var(--blue)', trajet_domicile: 'var(--gray)', pause: 'var(--orange)' };
+var ICONE_TYPE = { DEPART_DOMICILE: ['house', 'var(--gray)'], ARRIVEE: ['pin', 'var(--red)'], DEPART: ['car', 'var(--blue)'],
+  PAUSE: ['cup', 'var(--orange)'], REPRISE: ['play', 'var(--green)'], RETOUR_DOMICILE: ['house', 'var(--green)'] };
 
 function upsert(ev) {
   ev.maj = Date.now();
   var i = evts.findIndex(function (e) { return e.id === ev.id; });
   if (i >= 0) evts[i] = ev; else evts.push(ev);
   if (aEnvoyer.indexOf(ev.id) < 0) aEnvoyer.push(ev.id);
-  sauver();
-  synchroniser();
-  rafraichir();
+  sauver(); synchroniser(); rafraichir();
 }
 
 /* ================= Dates ================= */
 function aujourdhui() { return Calcul.cleJour(Date.now()); }
-function dateLongue(d) {
-  return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-}
-function dateCourte(d) {
-  return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-}
+function dateLongue(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); }
+function dateCourte(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+function jourNom(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' }); }
 function moisLong(m) { return new Date(m + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
-/** "2026-12-07" + "08:15" (heure de La Réunion) -> ms */
 function versMs(date, heure) { return Date.parse(date + 'T' + heure + ':00+04:00'); }
 
 /* ================= GPS ================= */
@@ -251,210 +405,216 @@ function lireGPS() {
 /* ================= État courant ================= */
 function etatDuJour() {
   var j = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (x) { return x.date === aujourdhui(); })[0];
-  var duJour = evts.filter(function (e) { return !e.supprime && e.type !== 'HS_DEMANDE' && Calcul.cleJour(e.t) === aujourdhui(); })
-    .sort(function (a, b) { return a.t - b.t; });
+  var duJour = evts.filter(function (e) { return !e.supprime && e.type !== 'HS_DEMANDE' && Calcul.cleJour(e.t) === aujourdhui(); }).sort(function (a, b) { return a.t - b.t; });
   var dernier = duJour[duJour.length - 1];
-  var phase = 'debut';                     // pas encore commencé
-  if (j && j.enCours) phase = j.enCours.type === 'pause' ? 'pause' : j.enCours.type; // presence | trajet | pause
+  var phase = 'debut';
+  if (j && j.enCours) phase = j.enCours.type;
   if (dernier && dernier.type === 'RETOUR_DOMICILE') phase = 'fini';
-  // lieu en cours même pendant une pause
   var lieuCourant = null;
-  duJour.forEach(function (e) { if (e.type === 'ARRIVEE') lieuCourant = e.lieu; if (e.type === 'DEPART' || e.type === 'RETOUR_DOMICILE') lieuCourant = null; });
-  return { jour: j, phase: phase, lieu: lieuCourant, dernier: dernier, nb: duJour.length };
+  duJour.forEach(function (e) { if (e.type === 'ARRIVEE') lieuCourant = e.lieu; if (e.type === 'DEPART' || e.type === 'RETOUR_DOMICILE' || e.type === 'DEPART_DOMICILE') lieuCourant = null; });
+  return { jour: j, phase: phase, lieu: lieuCourant, dernier: dernier };
 }
-
-/* ================= Écran Pointer ================= */
-function renderPointer() {
-  var st = etatDuJour();
-  var j = st.jour;
-  var txt = { debut: 'Journée pas commencée', presence: 'Au club', trajet: 'En déplacement', pause: 'En pause', fini: 'Journée terminée' }[st.phase];
-  var dot = { debut: '', presence: 'acc', trajet: 'info', pause: 'warn', fini: 'ok' }[st.phase];
-  var detail = '';
-  if (j && j.enCours) {
-    var depuis = Calcul.heureLocale(j.enCours.depuis);
-    if (j.enCours.type === 'presence') detail = esc(j.enCours.lieu) + ' depuis ' + depuis + (j.enCours.mission ? ' · ' + esc(j.enCours.mission) : '');
-    if (j.enCours.type === 'trajet') detail = 'Parti de ' + esc(j.enCours.de) + ' à ' + depuis;
-    if (j.enCours.type === 'pause') detail = 'Depuis ' + depuis + (st.lieu ? ' · ' + esc(st.lieu) : '');
-  }
-  $('etat').innerHTML =
-    '<div class="row between"><span class="pill"><span class="dot ' + dot + '"></span>' + txt + '</span>' +
-    '<span class="small mute">' + dateLongue(aujourdhui()) + '</span></div>' +
-    (detail ? '<div style="margin-top:10px;font-weight:600">' + detail + '</div>' : '') +
-    '<div class="row between" style="margin-top:12px;align-items:flex-end">' +
-    '<div><div class="big">' + H(j ? j.travailMin : 0) + '</div><div class="small mute">travaillées aujourd\'hui</div></div>' +
-    '<div style="text-align:right" class="small"><div class="num">' + (j ? j.kmPro : 0) + ' km pro</div>' +
-    '<div class="mute num">' + H(semaineCourante().travailMin) + ' / 35:00 sem.</div></div></div>' +
-    (j && j.anomalies.length ? '<div class="alert">⚠︎ ' + j.anomalies.map(esc).join('<br>⚠︎ ') + '</div>' : '');
-
-  var a = '';
-  if (st.phase === 'debut' || st.phase === 'fini') {
-    a += '<button class="btn" data-act="DEPART_DOMICILE">🏠 Départ du domicile</button>';
-    a += '<button class="btn primary" data-act="ARRIVEE">📍 Arrivée dans un club</button>';
-  } else if (st.phase === 'presence') {
-    a += '<button class="btn primary" data-act="DEPART">🚗 Départ de ' + esc(st.lieu) + '</button>';
-    a += '<button class="btn" data-act="PAUSE">☕️ Début de pause</button>';
-  } else if (st.phase === 'pause') {
-    a += '<button class="btn ok" data-act="REPRISE">▶︎ Fin de pause</button>';
-  } else if (st.phase === 'trajet') {
-    a += '<button class="btn primary" data-act="ARRIVEE">📍 Arrivée dans un club</button>';
-    a += '<div class="grid2"><button class="btn" data-act="RETOUR_DOMICILE">🏠 Retour domicile</button><button class="btn" data-act="PAUSE">☕️ Pause</button></div>';
-  }
-  if (st.phase === 'presence') a += '<button class="btn ghost" data-act="RETOUR_DOMICILE">🏠 Retour domicile (fin de journée)</button>';
-  $('actions').innerHTML = a;
-}
-
 function semaineCourante() {
   var lundi = Calcul.lundiDe(aujourdhui());
   var jours = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (j) { return j.date >= lundi && j.date <= Calcul.ajouterJours(lundi, 6); });
   return Calcul.parSemaine(jours, evts)[0] || { travailMin: 0 };
 }
 
-/* ================= Actions de pointage ================= */
+/* ================= Écran Aujourd'hui ================= */
+function renderPointer() {
+  var st = etatDuJour(), j = st.jour, min = j ? j.travailMin : 0;
+  $('auj-date').textContent = dateLongue(aujourdhui());
+  var teinte = { debut: 'var(--gray)', presence: 'var(--red)', trajet: 'var(--blue)', pause: 'var(--orange)', fini: 'var(--green)' }[st.phase];
+  document.documentElement.style.setProperty('--tint', st.phase === 'debut' ? 'var(--red)' : teinte);
+
+  var C = 659.7, p = Math.min(1, min / OBJECTIF_JOUR_MIN);
+  $('ring-prog').style.strokeDashoffset = (C * (1 - p)).toFixed(1);
+  $('chrono').textContent = H(min);
+  $('ring').setAttribute('aria-label', H(min) + ' travaillées aujourd\'hui sur 7 heures');
+
+  var titre = { debut: 'Pas encore commencé', presence: 'Au club', trajet: 'En route', pause: 'En pause', fini: 'Journée terminée' }[st.phase];
+  var sous = '';
+  if (j && j.enCours) {
+    var depuis = Calcul.heureLocale(j.enCours.depuis);
+    if (j.enCours.type === 'presence') { titre = j.enCours.lieu; sous = 'Depuis ' + depuis + (j.enCours.mission ? ' · ' + j.enCours.mission : ''); }
+    if (j.enCours.type === 'trajet') { sous = 'Parti de ' + j.enCours.de + ' à ' + depuis; }
+    if (j.enCours.type === 'pause') { sous = 'Depuis ' + depuis + (st.lieu ? ' · ' + st.lieu : ''); }
+  } else if (st.phase === 'fini' && j) sous = j.parcours.join(' → ');
+  $('status').innerHTML = '<span class="dot' + (j && j.enCours ? ' live' : '') + '" style="background:' + teinte + '"></span><span>' + esc(titre) + '</span>';
+  $('status-sub').textContent = sous;
+
+  $('alertes').innerHTML = j && j.anomalies.length ? '<div class="alert">' + ico('warn') + '<div>' + j.anomalies.map(esc).join('<br>') + '</div></div>' : '';
+
+  var a = '';
+  if (st.phase === 'debut' || st.phase === 'fini') {
+    a = '<button class="btn prominent" data-act="ARRIVEE">' + ico('pin') + 'Arrivée au club</button>' +
+        '<button class="btn" data-act="DEPART_DOMICILE">' + ico('house') + 'Départ de chez moi</button>';
+  } else if (st.phase === 'presence') {
+    a = '<button class="btn prominent" data-act="DEPART">' + ico('car') + 'Quitter ' + esc(st.lieu) + '</button>' +
+        '<div class="pair"><button class="btn" data-act="PAUSE">' + ico('cup') + 'Pause</button><button class="btn" data-act="RETOUR_DOMICILE">' + ico('house') + 'Fin de journée</button></div>';
+  } else if (st.phase === 'pause') {
+    a = '<button class="btn prominent" data-act="REPRISE">' + ico('play') + 'Reprendre</button>';
+  } else if (st.phase === 'trajet') {
+    a = '<button class="btn prominent" data-act="ARRIVEE">' + ico('pin') + 'Arrivée au club</button>' +
+        '<div class="pair"><button class="btn" data-act="PAUSE">' + ico('cup') + 'Pause</button><button class="btn" data-act="RETOUR_DOMICILE">' + ico('house') + 'Rentré chez moi</button></div>';
+  }
+  if ($('actions').dataset.cle !== st.phase + st.lieu) { $('actions').innerHTML = a; $('actions').dataset.cle = st.phase + st.lieu; }
+
+  $('auj-sem').textContent = H(semaineCourante().travailMin) + ' / 35:00';
+  $('auj-km').textContent = (j ? j.kmPro : 0) + ' km';
+}
+
+/* ================= Pointage ================= */
 var enCoursGPS = false;
 async function pointer(type) {
   if (enCoursGPS) return;
   enCoursGPS = true;
-  toast('📡 Localisation…', 20000);
+  island('Localisation…', '', 'pin', 'var(--blue)', 20000);
   var gps = await lireGPS();
   enCoursGPS = false;
-  toast(gps.erreur ? '⚠︎ ' + gps.erreur + ' : pointage sans GPS' : '📍 Position ±' + gps.acc + ' m', 1800);
   var st = etatDuJour();
   var ev = { id: uid(), t: Date.now(), type: type };
   if (!gps.erreur) { ev.lat = gps.lat; ev.lon = gps.lon; ev.acc = gps.acc; } else ev.gps = gps.erreur;
-
-  if (type === 'ARRIVEE') return feuilleArrivee(ev, gps);
+  if (type === 'ARRIVEE') { islandFermer(); return feuilleArrivee(ev, gps); }
   if (type === 'DEPART') ev.lieu = st.lieu;
   if (type === 'PAUSE' || type === 'REPRISE') ev.lieu = st.lieu || '';
   upsert(ev);
-  toast('✓ ' + Calcul.LIBELLES[type] + ' à ' + Calcul.heureLocale(ev.t));
+  var ic = ICONE_TYPE[type];
+  island(Calcul.LIBELLES[type] + (ev.lieu ? ' · ' + ev.lieu : ''), Calcul.heureLocale(ev.t) + (gps.erreur ? ' · sans GPS' : ' · GPS ±' + gps.acc + ' m'), ic[0], ic[1]);
 }
 
 function feuilleArrivee(ev, gps) {
   var proche = gps.erreur ? null : Calcul.clubProche(gps.lat, gps.lon, reglages.clubsPerso);
   var choisi = proche && proche.distanceM <= RAYON_CLUB_M ? proche.club.nom : null;
   var mission = 'Pilotage / contrôle';
-  var html = '<h3>Arrivée · ' + Calcul.heureLocale(ev.t) + '</h3>';
-  if (proche) html += '<div class="small mute" style="margin-bottom:10px">Club le plus proche : <b>' + esc(proche.club.nom) + '</b> (' +
-    (proche.distanceM < 1000 ? proche.distanceM + ' m' : (proche.distanceM / 1000).toFixed(1) + ' km') + ')' +
-    (choisi ? ' ✓' : '') + '</div>';
-  else html += '<div class="alert" style="margin:0 0 10px">' + esc(gps.erreur) + '. Choisis le lieu.</div>';
-  html += '<label>Lieu</label><div class="choices" id="ch-lieu">' +
+  var dist = function (m) { return m < 1000 ? m + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km'; };
+  var html = barreFeuille('Arrivée · ' + Calcul.heureLocale(ev.t), 'Valider', 'arr-ok') +
+    (proche ? '<p class="gps-note">' + ico('pin') + (choisi ? esc(proche.club.nom) + ' détecté à ' + dist(proche.distanceM) : 'Aucun club tout près · le plus proche : ' + esc(proche.club.nom) + ' (' + dist(proche.distanceM) + ')') + '</p>'
+      : '<div class="alert">' + ico('warn') + '<div>' + esc(gps.erreur) + '. Choisis le lieu.</div></div>') +
+    '<div class="group" role="radiogroup" aria-label="Lieu" id="ch-lieu">' +
     Calcul.CLUBS.map(function (c) {
-      return '<button class="choice' + (c.nom === choisi ? ' on' : '') + (proche && c.nom === proche.club.nom ? ' near' : '') + '" data-v="' + esc(c.nom) + '">' + esc(c.nom) + '</button>';
-    }).join('') + '<button class="choice" data-v="__autre">Autre lieu…</button></div>' +
-    '<div id="autre-wrap" style="display:none"><input id="autre-nom" placeholder="Nom du lieu (siège, fournisseur, événement…)"></div>' +
-    '<label>Mission</label><div class="choices" id="ch-mis">' +
-    Calcul.MISSIONS.map(function (m) { return '<button class="choice' + (m === mission ? ' on' : '') + '" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join('') +
-    '</div><label for="arr-note">Note (facultatif)</label><input id="arr-note" placeholder="Ex. remplacement de …">' +
-    '<button class="btn primary" id="arr-ok" style="margin-top:16px">Valider l\'arrivée</button>';
+      var d = proche ? Calcul.haversineKm({ lat: gps.lat, lon: gps.lon }, reglages.clubsPerso[c.id] || c) * 1000 : null;
+      return '<button class="row tap" role="radio" data-v="' + esc(c.nom) + '" aria-checked="' + (c.nom === choisi) + '"><span class="grow">' + esc(c.nom) + '</span>' +
+        (d != null ? '<span class="val num" style="font-size:15px">' + dist(Math.round(d)) + '</span>' : '') + '<span class="check">' + '<svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg></span></button>';
+    }).join('') +
+    '<button class="row tap" role="radio" data-v="__autre" aria-checked="false"><span class="grow">Autre lieu</span><span class="check"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg></span></button></div>' +
+    '<div id="autre-wrap" style="display:none;margin-top:10px"><input class="input-full" id="autre-nom" name="lieu" autocomplete="off" placeholder="Siège, fournisseur, événement…" aria-label="Nom du lieu"></div>' +
+    '<div class="section-head">Mission</div><div class="chips" role="radiogroup" aria-label="Mission" id="ch-mis">' +
+    Calcul.MISSIONS.map(function (m) { return '<button class="chip" role="radio" data-v="' + esc(m) + '" aria-checked="' + (m === mission) + '">' + esc(m) + '</button>'; }).join('') + '</div>' +
+    '<div class="section-head">Note</div><input class="input-full" id="arr-note" name="note" autocomplete="off" placeholder="Facultatif…" aria-label="Note">';
   ouvrirFeuille(html);
   choix('ch-lieu', function (v) { choisi = v; $('autre-wrap').style.display = v === '__autre' ? 'block' : 'none'; if (v === '__autre') $('autre-nom').focus(); });
   choix('ch-mis', function (v) { mission = v; });
   $('arr-ok').onclick = function () {
     var lieu = choisi === '__autre' ? $('autre-nom').value.trim() : choisi;
-    if (!lieu) return toast('Choisis un lieu');
+    if (!lieu) return island('Choisis un lieu', '', 'warn', 'var(--orange)');
     ev.lieu = lieu; ev.mission = mission; ev.note = $('arr-note').value.trim();
     if (choisi === '__autre') ev.autreLieu = true;
-    fermerFeuille();
-    upsert(ev);
-    toast('✓ Arrivée à ' + lieu + ' · ' + Calcul.heureLocale(ev.t));
+    fermerFeuille(); upsert(ev);
+    island('Arrivée · ' + lieu, Calcul.heureLocale(ev.t) + ' · ' + mission, 'pin', 'var(--red)');
   };
 }
 
+function barreFeuille(titre, action, idAction) {
+  return '<div class="bar-top"><button class="cancel" data-close>Annuler</button><h2>' + esc(titre) + '</h2>' +
+    (action ? '<button class="done" id="' + idAction + '">' + esc(action) + '</button>' : '<span></span>') + '</div>';
+}
 function choix(id, cb) {
   var box = $(id);
   box.onclick = function (e) {
-    var b = e.target.closest('.choice'); if (!b) return;
-    box.querySelectorAll('.choice').forEach(function (x) { x.classList.remove('on'); });
-    b.classList.add('on'); cb(b.dataset.v);
+    var b = e.target.closest('[role=radio]'); if (!b) return;
+    box.querySelectorAll('[role=radio]').forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
+    b.setAttribute('aria-checked', 'true'); cb(b.dataset.v);
   };
 }
 
 /* ================= Écran Jour ================= */
 var jourVu = aujourdhui();
 function renderJour() {
-  $('jour-titre').textContent = dateLongue(jourVu);
+  $('jour-titre').textContent = jourVu === aujourdhui() ? 'Aujourd\'hui' : dateLongue(jourVu);
   var j = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (x) { return x.date === jourVu; })[0];
   if (!j) {
-    $('jour-resume').innerHTML = '<div class="mute center">Aucun pointage ce jour.</div>';
-    $('jour-segments').innerHTML = '<div class="mute small">—</div>';
+    $('jour-resume').innerHTML = '';
+    $('jour-segments').innerHTML = '<div class="empty">Aucun pointage ce jour-là.</div>';
   } else {
     $('jour-resume').innerHTML =
-      '<div class="row between"><div><div class="big">' + H(j.travailMin) + '</div><div class="small mute">heures travaillées</div></div>' +
-      '<div class="small" style="text-align:right"><div>Clubs ' + H(j.presenceMin) + '</div><div>Trajets ' + H(j.trajetProMin) + '</div><div>Pauses −' + H(j.pauseMin) + '</div></div></div>' +
-      '<div class="kv small" style="margin-top:10px"><span class="mute">Km pro (véhicule de service)</span><b class="num">' + j.kmPro + ' km</b></div>' +
-      '<div class="kv small"><span class="mute">Km domicile ↔ club (à part)</span><span class="num">' + j.kmDomicile + ' km</span></div>' +
-      (j.anomalies.length ? '<div class="alert">⚠︎ ' + j.anomalies.map(esc).join('<br>⚠︎ ') + '</div>' : '');
+      '<div class="big-stat"><div class="k" style="font-size:13px;color:var(--label-2)">Heures travaillées</div><div class="v rounded num">' + H(j.travailMin) + '</div>' +
+      '<div class="sub" style="font-size:13px;color:var(--label-2)">Clubs ' + H(j.presenceMin) + ' · Trajets ' + H(j.trajetProMin) + ' · Pauses ' + H(j.pauseMin) + '</div></div>' +
+      '<div class="stats"><div class="stat"><div class="k">Km pro</div><div class="v rounded num">' + String(j.kmPro).replace('.', ',') + '<small>km</small></div></div>' +
+      '<div class="stat"><div class="k">Km domicile</div><div class="v rounded num" style="color:var(--label-2)">' + String(j.kmDomicile).replace('.', ',') + '<small>km</small></div></div></div>' +
+      (j.anomalies.length ? '<div class="alert" style="margin-top:12px">' + ico('warn') + '<div>' + j.anomalies.map(esc).join('<br>') + '</div></div>' : '');
     $('jour-segments').innerHTML = j.segments.slice().sort(function (a, b) { return a.debut - b.debut; }).map(function (s) {
-      var plage = Calcul.heureLocale(s.debut) + ' → ' + (s.fin ? Calcul.heureLocale(s.fin) : '?');
-      var t = s.type === 'presence' ? '<b>' + esc(s.lieu) + '</b>' + (s.mission ? ' · ' + esc(s.mission) : '') + (s.ouvert ? ' <span class="mute">(en cours)</span>' : '')
-        : s.type === 'pause' ? 'Pause'
-        : esc(s.de) + ' → ' + esc(s.vers) + (s.type === 'trajet_domicile' ? ' <span class="mute">(domicile)</span>' : '');
-      var droite = (s.min ? H(s.min) : '') + (s.km != null && s.type !== 'presence' ? ' · ' + s.km + ' km' : '');
-      return '<div class="seg ' + s.type + '"><div class="row between"><span>' + t + '</span><span class="small num">' + droite + '</span></div><div class="small mute num">' + plage + '</div></div>';
-    }).join('') || '<div class="mute small">—</div>';
+      var plage = Calcul.heureLocale(s.debut) + ' – ' + (s.fin ? Calcul.heureLocale(s.fin) : '?');
+      var t = s.type === 'presence' ? esc(s.lieu) : s.type === 'pause' ? 'Pause' : esc(s.de) + ' → ' + esc(s.vers);
+      var detail = s.type === 'presence' ? (s.mission ? esc(s.mission) : 'Au club') + (s.ouvert ? ' · en cours' : '')
+        : s.type === 'pause' ? 'Non comptée'
+        : (s.km != null ? String(s.km).replace('.', ',') + ' km' : 'km inconnus') + (s.type === 'trajet_domicile' ? ' · domicile, hors temps de travail' : '');
+      return '<div class="row"><span class="rail" style="background:' + COULEUR[s.type] + '"></span><div class="grow"><div>' + t + '</div><div class="sub">' + plage + ' · ' + detail + '</div></div>' +
+        '<span class="val num">' + (s.min ? hh(s.min) : '') + '</span></div>';
+    }).join('') || '<div class="empty">—</div>';
   }
   var liste = evts.filter(function (e) { return !e.supprime && e.type !== 'HS_DEMANDE' && Calcul.cleJour(e.t) === jourVu; }).sort(function (a, b) { return a.t - b.t; });
   $('jour-evts').innerHTML = liste.map(function (e) {
-    return '<div class="item tap" data-id="' + e.id + '"><span class="h">' + Calcul.heureLocale(e.t) + '</span><div class="grow"><div>' +
-      esc(Calcul.LIBELLES[e.type]) + (e.lieu ? ' · <b>' + esc(e.lieu) + '</b>' : '') + '</div><div class="small mute">' +
-      [e.mission, e.note, e.source === 'raccourci' ? '⚡︎ raccourci' : '', e.manuel ? 'saisi à la main' : (e.acc != null ? 'GPS ±' + e.acc + ' m' : (e.gps || ''))].filter(Boolean).map(esc).join(' · ') +
-      '</div></div><span class="mute">›</span></div>';
-  }).join('') || '<div class="item mute">Aucun pointage</div>';
+    var ic = ICONE_TYPE[e.type] || ['clock', 'var(--gray)'];
+    var meta = [e.mission, e.note, e.source === 'raccourci' ? 'Raccourci' : '', e.manuel ? 'Saisi à la main' : (e.acc != null ? 'GPS ±' + e.acc + ' m' : (e.gps || ''))].filter(Boolean).map(esc).join(' · ');
+    return '<button class="row tap indent" data-id="' + e.id + '"><span class="badge" style="background:' + ic[1] + ';--pin-hole:' + ic[1] + '">' + ico(ic[0]) + '</span>' +
+      '<div class="grow"><div>' + esc(Calcul.LIBELLES[e.type]) + (e.lieu ? ' · ' + esc(e.lieu) : '') + '</div>' + (meta ? '<div class="sub">' + meta + '</div>' : '') + '</div>' +
+      '<span class="val num">' + Calcul.heureLocale(e.t) + '</span>' + CHEV + '</button>';
+  }).join('') || '<div class="empty">Rien à afficher</div>';
 }
 
 function feuilleEdition(ev, nouveau) {
   var date = Calcul.cleJour(ev.t), heure = Calcul.heureLocale(ev.t);
   var types = ['DEPART_DOMICILE', 'ARRIVEE', 'DEPART', 'PAUSE', 'REPRISE', 'RETOUR_DOMICILE'];
-  var html = '<h3>' + (nouveau ? 'Ajouter un pointage' : 'Modifier le pointage') + '</h3>' +
-    '<label>Type</label><select id="ed-type">' + types.map(function (t) { return '<option value="' + t + '"' + (t === ev.type ? ' selected' : '') + '>' + Calcul.LIBELLES[t] + '</option>'; }).join('') + '</select>' +
-    '<div class="grid2"><div><label>Date</label><input type="date" id="ed-date" value="' + date + '"></div><div><label>Heure</label><input type="time" id="ed-heure" value="' + heure + '"></div></div>' +
-    '<label>Lieu</label><select id="ed-lieu"><option value="">—</option>' + Calcul.CLUBS.map(function (c) { return '<option' + (c.nom === ev.lieu ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') +
-    (ev.lieu && !Calcul.club(ev.lieu) ? '<option selected>' + esc(ev.lieu) + '</option>' : '') + '</select>' +
-    '<label>Mission</label><select id="ed-mis"><option value="">—</option>' + Calcul.MISSIONS.map(function (m) { return '<option' + (m === ev.mission ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>' +
-    '<label>Note</label><input id="ed-note" value="' + esc(ev.note || '') + '">' +
-    (!nouveau && ev.acc != null ? '<div class="small mute" style="margin-top:8px">Position GPS d\'origine : ' + ev.lat + ', ' + ev.lon + ' (±' + ev.acc + ' m)</div>' : '') +
-    '<button class="btn primary" id="ed-ok" style="margin-top:16px">Enregistrer</button>' +
-    (nouveau ? '' : '<button class="btn ghost" id="ed-del" style="color:var(--acc)">Supprimer ce pointage</button>');
+  var html = barreFeuille(nouveau ? 'Nouveau pointage' : 'Pointage', 'OK', 'ed-ok') +
+    '<div class="group">' +
+    '<div class="field"><label for="ed-type">Type</label><select id="ed-type">' + types.map(function (t) { return '<option value="' + t + '"' + (t === ev.type ? ' selected' : '') + '>' + Calcul.LIBELLES[t] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field"><label for="ed-date">Date</label><input type="date" id="ed-date" value="' + date + '"></div>' +
+    '<div class="field"><label for="ed-heure">Heure</label><input type="time" id="ed-heure" value="' + heure + '"></div></div>' +
+    '<div class="group" style="margin-top:20px">' +
+    '<div class="field"><label for="ed-lieu">Lieu</label><select id="ed-lieu"><option value="">Aucun</option>' + Calcul.CLUBS.map(function (c) { return '<option' + (c.nom === ev.lieu ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') +
+    (ev.lieu && !Calcul.club(ev.lieu) ? '<option selected>' + esc(ev.lieu) + '</option>' : '') + '</select></div>' +
+    '<div class="field"><label for="ed-mis">Mission</label><select id="ed-mis"><option value="">Aucune</option>' + Calcul.MISSIONS.map(function (m) { return '<option' + (m === ev.mission ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field"><label for="ed-note">Note</label><input id="ed-note" value="' + esc(ev.note || '') + '" placeholder="Facultatif"></div></div>' +
+    (!nouveau && ev.acc != null ? '<p class="section-foot">Position GPS d\'origine : ' + ev.lat + ', ' + ev.lon + ' (±' + ev.acc + ' m)</p>' : '') +
+    (nouveau ? '' : '<div class="group" style="margin-top:20px"><button class="row danger tap" id="ed-del">Supprimer le pointage</button></div>');
   ouvrirFeuille(html);
   $('ed-ok').onclick = function () {
     var t = versMs($('ed-date').value, $('ed-heure').value);
-    if (isNaN(t)) return toast('Date ou heure invalide');
+    if (isNaN(t)) return island('Date ou heure invalide', '', 'warn', 'var(--orange)');
     var c = Object.assign({}, ev, { type: $('ed-type').value, t: t, lieu: $('ed-lieu').value, mission: $('ed-mis').value, note: $('ed-note').value.trim() });
     if (nouveau || t !== ev.t) c.manuel = true;
-    if (c.type === 'ARRIVEE' && !c.lieu) return toast('Choisis un lieu pour une arrivée');
-    fermerFeuille(); upsert(c); jourVu = Calcul.cleJour(t); rafraichir(); toast('✓ Enregistré');
+    if (c.type === 'ARRIVEE' && !c.lieu) return island('Choisis un lieu', 'Obligatoire pour une arrivée', 'warn', 'var(--orange)');
+    fermerFeuille(); upsert(c); jourVu = Calcul.cleJour(t); rafraichir(); island('Pointage enregistré', Calcul.heureLocale(t), 'check', 'var(--green)');
   };
   if ($('ed-del')) $('ed-del').onclick = function () {
     if (!confirm('Supprimer ce pointage ?')) return;
-    fermerFeuille(); upsert(Object.assign({}, ev, { supprime: true })); toast('Pointage supprimé');
+    fermerFeuille(); upsert(Object.assign({}, ev, { supprime: true })); island('Pointage supprimé', '', 'check', 'var(--gray)');
   };
 }
 
 /* ================= Écran Semaine ================= */
 var lundiVu = Calcul.lundiDe(aujourdhui());
 function renderSemaine() {
-  var dim = Calcul.ajouterJours(lundiVu, 6);
-  var cle = Calcul.cleSemaine(lundiVu);
-  $('sem-titre').textContent = 'Sem. ' + cle.split('-S')[1] + ' · ' + dateCourte(lundiVu) + ' → ' + dateCourte(dim);
+  var dim = Calcul.ajouterJours(lundiVu, 6), cle = Calcul.cleSemaine(lundiVu);
+  $('sem-titre').innerHTML = 'Semaine ' + +cle.split('-S')[1] + '<div style="font-size:13px;font-weight:400;color:var(--label-2)">' + dateCourte(lundiVu) + ' – ' + dateCourte(dim) + '</div>';
   var jours = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (j) { return j.date >= lundiVu && j.date <= dim; });
   var s = Calcul.parSemaine(jours, evts)[0] || { travailMin: 0, ecartMin: -Calcul.CONTRAT_MIN, hsMin: 0, hs25Min: 0, hs50Min: 0, kmPro: 0, kmDomicile: 0 };
   var pct = Math.min(100, s.travailMin / Calcul.CONTRAT_MIN * 100);
+  var ecart = s.ecartMin > 0 ? '+' + H(s.ecartMin) + ' au-delà de 35 h' : 'Encore ' + H(-s.ecartMin) + ' pour atteindre 35 h';
   $('sem-resume').innerHTML =
-    '<div class="row between"><div><div class="big">' + H(s.travailMin) + '</div><div class="small mute">sur 35:00 prévues au contrat</div></div>' +
-    '<div style="text-align:right"><div class="pill"><span class="dot ' + (s.ecartMin > 0 ? 'warn' : 'ok') + '"></span>' + (s.ecartMin > 0 ? '+' : '') + H(s.ecartMin) + '</div></div></div>' +
-    '<div class="bar"><i class="' + (s.hsMin > 0 ? 'over' : '') + '" style="width:' + pct + '%"></i></div>' +
-    '<div class="kv small"><span class="mute">Heures sup à +25 % (36e–43e h)</span><b class="num">' + H(s.hs25Min) + '</b></div>' +
-    '<div class="kv small"><span class="mute">Heures sup à +50 % (au-delà)</span><b class="num">' + H(s.hs50Min) + '</b></div>' +
-    '<div class="kv small"><span class="mute">Km pro</span><b class="num">' + s.kmPro + ' km</b></div>' +
-    '<div class="kv small"><span class="mute">Km domicile</span><span class="num">' + s.kmDomicile + ' km</span></div>';
+    '<div class="big-stat"><div style="font-size:13px;color:var(--label-2)">Heures travaillées</div><div class="v rounded num">' + H(s.travailMin) + '<span style="font-size:20px;color:var(--label-2);font-weight:600"> / 35:00</span></div>' +
+    '<div class="bar"><i class="' + (s.hsMin > 0 ? 'over' : '') + '" style="width:' + pct + '%"></i></div><div style="font-size:13px;color:' + (s.hsMin > 0 ? 'var(--orange)' : 'var(--label-2)') + '">' + ecart + '</div></div>' +
+    '<div class="stats"><div class="stat"><div class="k">Heures sup +25 %</div><div class="v rounded num">' + H(s.hs25Min) + '</div></div>' +
+    '<div class="stat"><div class="k">Heures sup +50 %</div><div class="v rounded num">' + H(s.hs50Min) + '</div></div>' +
+    '<div class="stat"><div class="k">Km pro</div><div class="v rounded num">' + String(s.kmPro).replace('.', ',') + '<small>km</small></div></div>' +
+    '<div class="stat"><div class="k">Km domicile</div><div class="v rounded num" style="color:var(--label-2)">' + String(s.kmDomicile).replace('.', ',') + '<small>km</small></div></div></div>';
   var html = '';
   for (var i = 0; i < 7; i++) {
-    var d = Calcul.ajouterJours(lundiVu, i);
-    var j = jours.filter(function (x) { return x.date === d; })[0];
-    html += '<div class="item tap" data-jour="' + d + '"><div class="grow"><div class="cap">' + dateCourte(d) + '</div><div class="small mute">' +
-      (j ? esc(j.parcours.join(' → ') || '—') + (j.anomalies.length ? ' · ⚠︎' : '') : (i === 6 ? 'Dimanche' : '—')) + '</div></div>' +
-      '<div style="text-align:right"><div class="num"><b>' + (j ? H(j.travailMin) : '') + '</b></div><div class="small mute num">' + (j && j.kmPro ? j.kmPro + ' km' : '') + '</div></div></div>';
+    var d = Calcul.ajouterJours(lundiVu, i), j = jours.filter(function (x) { return x.date === d; })[0];
+    html += '<button class="row tap" data-jour="' + d + '"><div class="grow"><div class="cap">' + jourNom(d) + '</div><div class="sub">' +
+      (j ? esc(j.parcours.join(' → ') || 'Trajets') + (j.anomalies.length ? ' · à vérifier' : '') : (i === 6 ? 'Repos' : 'Aucun pointage')) + '</div></div>' +
+      '<span class="val num">' + (j ? H(j.travailMin) : '') + '</span>' + CHEV + '</button>';
   }
   $('sem-jours').innerHTML = html;
   var hs = evts.filter(function (e) { return e.id === 'hs_' + cle && !e.supprime; })[0];
@@ -465,38 +625,40 @@ function renderSemaine() {
 var moisVu = aujourdhui().slice(0, 7);
 function renderMois() {
   $('mois-titre').textContent = moisLong(moisVu);
-  var tous = Calcul.calculerJours(evts, reglages, Date.now());
-  var sems = Calcul.parSemaine(tous, evts);
-  var m = Calcul.parMois(tous, sems).filter(function (x) { return x.cle === moisVu; })[0] ||
-    { travailMin: 0, hsMin: 0, kmPro: 0, kmDomicile: 0, nbJours: 0, parLieu: {}, parMission: {} };
+  var tous = Calcul.calculerJours(evts, reglages, Date.now()), sems = Calcul.parSemaine(tous, evts);
+  var m = Calcul.parMois(tous, sems).filter(function (x) { return x.cle === moisVu; })[0] || { travailMin: 0, hsMin: 0, kmPro: 0, kmDomicile: 0, nbJours: 0, parLieu: {}, parMission: {} };
   $('mois-resume').innerHTML =
-    '<div class="row between"><div><div class="big">' + H(m.travailMin) + '</div><div class="small mute">' + m.nbJours + ' jours travaillés</div></div>' +
-    '<div style="text-align:right"><div class="num"><b>' + m.kmPro + ' km</b> pro</div><div class="small mute num">' + m.kmDomicile + ' km domicile</div></div></div>' +
-    '<div class="kv small" style="margin-top:10px"><span class="mute">Heures sup (semaines finissant ce mois)</span><b class="num">' + H(m.hsMin) + '</b></div>';
+    '<div class="big-stat"><div style="font-size:13px;color:var(--label-2)">Heures travaillées</div><div class="v rounded num">' + H(m.travailMin) + '</div>' +
+    '<div style="font-size:13px;color:var(--label-2)">' + m.nbJours + ' jour' + (m.nbJours > 1 ? 's' : '') + ' travaillé' + (m.nbJours > 1 ? 's' : '') + '</div></div>' +
+    '<div class="stats"><div class="stat"><div class="k">Heures sup</div><div class="v rounded num" style="color:' + (m.hsMin ? 'var(--orange)' : 'inherit') + '">' + H(m.hsMin) + '</div></div>' +
+    '<div class="stat"><div class="k">Km pro</div><div class="v rounded num">' + String(m.kmPro).replace('.', ',') + '<small>km</small></div></div></div>' +
+    '<p class="section-foot">Heures sup comptées sur les semaines qui se terminent ce mois-ci. Km domicile : ' + String(m.kmDomicile).replace('.', ',') + ' km.</p>';
   function barres(obj) {
-    var tot = Object.keys(obj).reduce(function (a, k) { return a + obj[k]; }, 0) || 1;
-    return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; }).map(function (k) {
-      return '<div class="row between small"><span>' + esc(k) + '</span><span class="num">' + H(obj[k]) + '</span></div><div class="bar" style="height:6px;margin:4px 0 10px"><i style="width:' + (obj[k] / tot * 100) + '%;background:var(--acc)"></i></div>';
-    }).join('') || '<div class="mute small">—</div>';
+    var cles = Object.keys(obj), tot = cles.reduce(function (a, k) { return a + obj[k]; }, 0) || 1;
+    return cles.sort(function (a, b) { return obj[b] - obj[a]; }).map(function (k) {
+      return '<div class="meter"><div class="line"><span>' + esc(k) + '</span><span class="num" style="color:var(--label-2)">' + H(obj[k]) + '</span></div><div class="bar"><i style="width:' + (obj[k] / tot * 100) + '%"></i></div></div>';
+    }).join('') || '<div class="empty" style="padding:8px">Pas encore de données</div>';
   }
   $('mois-lieux').innerHTML = barres(m.parLieu);
   $('mois-missions').innerHTML = barres(m.parMission);
   $('mois-semaines').innerHTML = sems.filter(function (s) { return s.au.slice(0, 7) === moisVu || s.du.slice(0, 7) === moisVu; }).map(function (s) {
-    return '<div class="item tap" data-lundi="' + s.du + '"><div class="grow"><div>Sem. ' + s.cle.split('-S')[1] + '</div><div class="small mute">' + dateCourte(s.du) + ' → ' + dateCourte(s.au) + '</div></div>' +
-      '<div style="text-align:right"><b class="num">' + H(s.travailMin) + '</b><div class="small num" style="color:' + (s.hsMin ? 'var(--warn)' : 'var(--mute)') + '">' + (s.hsMin ? '+' + H(s.hsMin) + ' HS' : '') + '</div></div></div>';
-  }).join('') || '<div class="item mute">Aucune semaine</div>';
+    return '<button class="row tap" data-lundi="' + s.du + '"><div class="grow"><div>Semaine ' + +s.cle.split('-S')[1] + '</div><div class="sub">' + dateCourte(s.du) + ' – ' + dateCourte(s.au) + '</div></div>' +
+      '<span class="val num" style="text-align:right">' + H(s.travailMin) + (s.hsMin ? '<div style="font-size:13px;color:var(--orange)">+' + H(s.hsMin) + ' sup</div>' : '') + '</span>' + CHEV + '</button>';
+  }).join('') || '<div class="empty">Aucune semaine</div>';
 }
 
 /* ================= Réglages ================= */
 function renderReglages() {
   $('r-url').value = reglages.url || '';
   $('r-code').value = reglages.code || '';
-  $('dom-etat').innerHTML = reglages.domicile ? '✓ Domicile enregistré le ' + new Date(reglages.domicile.le).toLocaleDateString('fr-FR') + ' (±' + reglages.domicile.acc + ' m)'
-    : '<span style="color:var(--warn)">Domicile pas encore enregistré : les km domicile ne seront pas calculés.</span>';
+  $('dom-etat').textContent = reglages.domicile ? 'Enregistré le ' + new Date(reglages.domicile.le).toLocaleDateString('fr-FR') + ' · ±' + reglages.domicile.acc + ' m' : 'Pas encore enregistré';
+  $('dom-etat').style.color = reglages.domicile ? '' : 'var(--orange)';
   $('calib').innerHTML = Calcul.CLUBS.map(function (c) {
-    return '<button class="choice' + (reglages.clubsPerso[c.id] ? ' on' : '') + '" data-id="' + c.id + '">' + (reglages.clubsPerso[c.id] ? '✓ ' : '') + esc(c.nom) + '</button>';
+    var p = reglages.clubsPerso[c.id];
+    return '<button class="row tap" data-id="' + c.id + '"><div class="grow"><div>' + esc(c.nom) + '</div><div class="sub">' + (p ? 'Position exacte enregistrée' : esc(c.adresse)) + '</div></div>' +
+      (p ? '<span style="color:var(--green)"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg></span>' : '') + CHEV + '</button>';
   }).join('');
-  $('version').textContent = 'Version ' + VERSION + ' · ' + evts.length + ' pointages stockés';
+  $('version').textContent = 'Pointage BODYHIT ' + VERSION + ' · ' + evts.length + ' pointages sur cet iPhone';
 }
 
 /* ================= Synchronisation Google Sheet ================= */
@@ -505,8 +667,7 @@ async function synchroniser(silencieux) {
   if (!reglages.url || !reglages.code) { majSync(); return; }
   if (syncEnCours || !aEnvoyer.length) { majSync(); return; }
   syncEnCours = true; majSync();
-  var ids = aEnvoyer.slice();
-  var lot = evts.filter(function (e) { return ids.indexOf(e.id) >= 0; });
+  var ids = aEnvoyer.slice(), lot = evts.filter(function (e) { return ids.indexOf(e.id) >= 0; });
   try {
     var r = await fetch(reglages.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ code: reglages.code, evenements: lot, reglages: { domicile: reglages.domicile, clubsPerso: reglages.clubsPerso } }) });
@@ -514,25 +675,23 @@ async function synchroniser(silencieux) {
     if (!j.ok) throw new Error(j.erreur);
     aEnvoyer = aEnvoyer.filter(function (id) { return ids.indexOf(id) < 0; });
     S.set('queue', aEnvoyer); S.set('derniereSync', Date.now());
-    if (!silencieux) toast('☁︎ Synchronisé avec le Sheet');
   } catch (e) {
     S.set('erreurSync', String(e.message || e));
-    if (!silencieux && navigator.onLine) toast('⚠︎ Sync : ' + (e.message || e));
+    if (!silencieux && navigator.onLine) island('Envoi impossible', String(e.message || e), 'warn', 'var(--orange)');
   }
   syncEnCours = false; majSync();
 }
 function majSync() {
   var el = $('sync-etat'); if (!el) return;
-  if (!reglages.url) { el.innerHTML = '<span class="dot warn" style="display:inline-block"></span> Sheet non configuré (Réglages)'; return; }
-  if (syncEnCours) { el.textContent = '☁︎ Envoi…'; return; }
+  if (!reglages.url) { el.innerHTML = '<span style="color:var(--orange)">À configurer</span>'; return; }
+  if (syncEnCours) { el.textContent = 'Envoi…'; return; }
   var d = S.get('derniereSync', 0);
-  el.textContent = aEnvoyer.length ? '⏳ ' + aEnvoyer.length + ' pointage(s) en attente d\'envoi' : '☁︎ À jour' + (d ? ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
+  el.textContent = aEnvoyer.length ? aEnvoyer.length + ' en attente' : 'À jour' + (d ? ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
 }
 
-/** Récupère depuis le Sheet les pointages faits ailleurs (raccourci iOS, bouton Action…) et les fusionne */
 var derniereRecup = 0;
 async function recuperer(silencieux) {
-  if (!reglages.url || !reglages.code) { if (!silencieux) toast('Configure d\'abord le Sheet'); return; }
+  if (!reglages.url || !reglages.code) { if (!silencieux) island('Sheet non configuré', 'Ajoute l\'URL et le code', 'warn', 'var(--orange)'); return; }
   if (silencieux && Date.now() - derniereRecup < 15000) return;
   derniereRecup = Date.now();
   try {
@@ -540,17 +699,15 @@ async function recuperer(silencieux) {
     var j = await r.json(); if (!j.ok) throw new Error(j.erreur);
     var n = 0;
     j.evenements.forEach(function (e) {
-      if (aEnvoyer.indexOf(e.id) >= 0) return; // modification locale pas encore envoyée : elle gagne
+      if (aEnvoyer.indexOf(e.id) >= 0) return;
       var i = evts.findIndex(function (x) { return x.id === e.id; });
-      if (i < 0) { evts.push(e); n++; }
-      else if ((e.maj || 0) > (evts[i].maj || 0)) { evts[i] = e; n++; }
+      if (i < 0) { evts.push(e); n++; } else if ((e.maj || 0) > (evts[i].maj || 0)) { evts[i] = e; n++; }
     });
     if (n) { sauver(); rafraichir(); }
-    if (!silencieux) toast('✓ ' + n + ' pointage(s) récupéré(s)');
-    else if (n) toast('☁︎ ' + n + ' pointage(s) du raccourci récupéré(s)');
-  } catch (e) { if (!silencieux) toast('⚠︎ ' + (e.message || e)); }
+    if (!silencieux) island(n ? n + ' pointage' + (n > 1 ? 's' : '') + ' récupéré' + (n > 1 ? 's' : '') : 'Déjà à jour', 'Depuis ton Google Sheet', 'cloud', 'var(--blue)');
+    else if (n) island(n + ' pointage' + (n > 1 ? 's' : '') + ' du raccourci', 'Ajouté' + (n > 1 ? 's' : '') + ' à ta journée', 'bolt', 'var(--orange)');
+  } catch (e) { if (!silencieux) island('Récupération impossible', String(e.message || e), 'warn', 'var(--orange)'); }
 }
-function restaurer() { return recuperer(false); }
 
 function exporterCSV() {
   var lignes = [['date', 'heure', 'type', 'lieu', 'mission', 'note', 'latitude', 'longitude', 'precision_m', 'manuel']];
@@ -560,60 +717,57 @@ function exporterCSV() {
   var csv = '﻿' + lignes.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = 'pointages-' + aujourdhui() + '.csv';
-  a.click();
+  a.download = 'pointages-' + aujourdhui() + '.csv'; a.click();
 }
 
-/* ================= UI générique ================= */
-var toastTimer;
-function toast(msg, ms) {
-  var t = $('toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
+/* ================= Notification « Dynamic Island » ================= */
+var islandTimer;
+function island(titre, sous, icone, couleur, ms) {
+  $('island-ic').innerHTML = ico(icone || 'check');
+  $('island-ic').style.background = couleur || 'var(--green)';
+  $('island-ic').style.setProperty('--pin-hole', couleur || 'var(--green)');
+  $('island-tx').innerHTML = esc(titre) + (sous ? '<small>' + esc(sous) + '</small>' : '');
+  $('island').classList.add('on');
+  clearTimeout(islandTimer); islandTimer = setTimeout(islandFermer, ms || 2600);
 }
-function ouvrirFeuille(html) { $('sheet-body').innerHTML = html; $('sheet').classList.add('on'); $('sheet-bg').classList.add('on'); }
+function islandFermer() { $('island').classList.remove('on'); }
+
+/* ================= Navigation & feuilles ================= */
+function ouvrirFeuille(html) { $('sheet-body').innerHTML = html; $('sheet').classList.add('on'); $('sheet-bg').classList.add('on'); $('sheet').scrollTop = 0; }
 function fermerFeuille() { $('sheet').classList.remove('on'); $('sheet-bg').classList.remove('on'); }
-
 var pageActive = 'pointer';
 function rafraichir() {
-  if (pageActive === 'pointer') renderPointer();
-  if (pageActive === 'jour') renderJour();
-  if (pageActive === 'semaine') renderSemaine();
-  if (pageActive === 'mois') renderMois();
-  if (pageActive === 'reglages') renderReglages();
+  ({ pointer: renderPointer, jour: renderJour, semaine: renderSemaine, mois: renderMois, reglages: renderReglages })[pageActive]();
+  if (pageActive !== 'pointer') document.documentElement.style.setProperty('--tint', 'var(--red)');
   majSync();
 }
 function aller(p) {
   pageActive = p;
   document.querySelectorAll('.page').forEach(function (x) { x.classList.toggle('on', x.id === 'p-' + p); });
-  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === p); });
+  document.querySelectorAll('nav.tabbar button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.p === p); });
   window.scrollTo(0, 0); rafraichir();
 }
 
-/* ================= Événements ================= */
-document.querySelector('nav').onclick = function (e) { var b = e.target.closest('button'); if (b) aller(b.dataset.p); };
+document.querySelector('nav.tabbar').onclick = function (e) { var b = e.target.closest('button'); if (b) aller(b.dataset.p); };
 $('actions').onclick = function (e) { var b = e.target.closest('[data-act]'); if (b) pointer(b.dataset.act); };
-$('btn-sync').onclick = function () { if (!aEnvoyer.length) { toast('Rien à envoyer'); } synchroniser(); };
+$('go-semaine').onclick = function () { lundiVu = Calcul.lundiDe(aujourdhui()); aller('semaine'); };
+$('btn-sync').onclick = function () { synchroniser().then(function () { recuperer(false); }); };
 $('sheet-bg').onclick = fermerFeuille;
+$('sheet').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) fermerFeuille(); });
 
-document.querySelector('#p-jour .nav-date').onclick = function (e) { var b = e.target.closest('[data-dj]'); if (b) { jourVu = Calcul.ajouterJours(jourVu, +b.dataset.dj); renderJour(); } };
-$('jour-evts').onclick = function (e) {
-  var it = e.target.closest('[data-id]'); if (!it) return;
-  feuilleEdition(evts.filter(function (x) { return x.id === it.dataset.id; })[0], false);
-};
-$('btn-ajout').onclick = function () {
-  var h = jourVu === aujourdhui() ? Calcul.heureLocale(Date.now()) : '08:00';
-  feuilleEdition({ id: uid(), t: versMs(jourVu, h), type: 'ARRIVEE' }, true);
-};
+document.querySelector('#p-jour .stepper').onclick = function (e) { var b = e.target.closest('[data-dj]'); if (b) { jourVu = Calcul.ajouterJours(jourVu, +b.dataset.dj); renderJour(); } };
+$('jour-evts').onclick = function (e) { var it = e.target.closest('[data-id]'); if (it) feuilleEdition(evts.filter(function (x) { return x.id === it.dataset.id; })[0], false); };
+$('btn-ajout').onclick = function () { feuilleEdition({ id: uid(), t: versMs(jourVu, jourVu === aujourdhui() ? Calcul.heureLocale(Date.now()) : '08:00'), type: 'ARRIVEE' }, true); };
 
-document.querySelector('#p-semaine .nav-date').onclick = function (e) { var b = e.target.closest('[data-ds]'); if (b) { lundiVu = Calcul.ajouterJours(lundiVu, 7 * b.dataset.ds); renderSemaine(); } };
+document.querySelector('#p-semaine .stepper').onclick = function (e) { var b = e.target.closest('[data-ds]'); if (b) { lundiVu = Calcul.ajouterJours(lundiVu, 7 * b.dataset.ds); renderSemaine(); } };
 $('sem-jours').onclick = function (e) { var it = e.target.closest('[data-jour]'); if (it) { jourVu = it.dataset.jour; aller('jour'); } };
 $('btn-hs').onclick = function () {
-  var cle = Calcul.cleSemaine(lundiVu);
-  upsert({ id: 'hs_' + cle, t: versMs(Calcul.ajouterJours(lundiVu, 6), '12:00'), type: 'HS_DEMANDE', semaine: cle, note: $('hs-note').value.trim(), supprime: !$('hs-note').value.trim() });
-  toast('✓ Enregistré');
+  var cle = Calcul.cleSemaine(lundiVu), note = $('hs-note').value.trim();
+  upsert({ id: 'hs_' + cle, t: versMs(Calcul.ajouterJours(lundiVu, 6), '12:00'), type: 'HS_DEMANDE', semaine: cle, note: note, supprime: !note });
+  island('Enregistré', 'Heures sup · semaine ' + +cle.split('-S')[1], 'check', 'var(--green)');
 };
 
-document.querySelector('#p-mois .nav-date').onclick = function (e) {
+document.querySelector('#p-mois .stepper').onclick = function (e) {
   var b = e.target.closest('[data-dm]'); if (!b) return;
   var d = new Date(moisVu + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + +b.dataset.dm); moisVu = d.toISOString().slice(0, 7); renderMois();
 };
@@ -621,35 +775,41 @@ $('mois-semaines').onclick = function (e) { var it = e.target.closest('[data-lun
 
 $('btn-save-sheet').onclick = function () {
   reglages.url = $('r-url').value.trim(); reglages.code = $('r-code').value.trim(); sauver();
-  // tout renvoyer au premier branchement
   evts.forEach(function (e) { if (aEnvoyer.indexOf(e.id) < 0) aEnvoyer.push(e.id); });
-  S.set('queue', aEnvoyer); toast('✓ Enregistré'); synchroniser();
+  S.set('queue', aEnvoyer); island('Réglages enregistrés', 'Envoi de tes pointages…', 'check', 'var(--green)'); synchroniser();
 };
 $('btn-test').onclick = async function () {
   var url = $('r-url').value.trim(), code = $('r-code').value.trim();
-  if (!url) return toast('Colle d\'abord l\'URL');
-  try { var r = await fetch(url + '?code=' + encodeURIComponent(code)); var j = await r.json(); toast(j.ok ? '✓ ' + j.message : '⚠︎ ' + j.erreur, 3000); }
-  catch (e) { toast('⚠︎ Connexion impossible', 3000); }
+  if (!url) return island('URL manquante', 'Colle l\'URL qui finit par /exec', 'warn', 'var(--orange)');
+  try { var r = await fetch(url + '?code=' + encodeURIComponent(code)); var j = await r.json();
+    j.ok ? island('Connexion OK', 'Ton Google Sheet répond', 'check', 'var(--green)') : island('Connexion refusée', j.erreur, 'warn', 'var(--orange)'); }
+  catch (e) { island('Connexion impossible', 'Vérifie l\'URL et le réseau', 'warn', 'var(--orange)'); }
 };
 $('btn-dom').onclick = async function () {
-  toast('📡 Localisation…', 20000);
+  island('Localisation…', '', 'house', 'var(--blue)', 20000);
   var g = await lireGPS();
-  if (g.erreur) return toast('⚠︎ ' + g.erreur);
+  if (g.erreur) return island(g.erreur, 'Autorise la position dans Réglages', 'warn', 'var(--orange)');
   reglages.domicile = { lat: g.lat, lon: g.lon, acc: g.acc, le: Date.now() };
-  sauver(); renderReglages(); toast('✓ Domicile enregistré (±' + g.acc + ' m)');
+  sauver(); renderReglages(); synchroniserReglages(); island('Domicile enregistré', 'Précision ±' + g.acc + ' m', 'house', 'var(--green)');
 };
 $('calib').onclick = async function (e) {
   var b = e.target.closest('[data-id]'); if (!b) return;
   var c = Calcul.CLUBS.filter(function (x) { return x.id === b.dataset.id; })[0];
-  if (!confirm('Tu es bien à l\'intérieur du club ' + c.nom + ' ? Sa position va être remplacée par ta position actuelle.')) return;
-  toast('📡 Localisation…', 20000);
+  if (!confirm('Es-tu dans le club ' + c.nom + ' ? Sa position sera remplacée par la tienne.')) return;
+  island('Localisation…', c.nom, 'pin', 'var(--blue)', 20000);
   var g = await lireGPS();
-  if (g.erreur) return toast('⚠︎ ' + g.erreur);
+  if (g.erreur) return island(g.erreur, '', 'warn', 'var(--orange)');
   reglages.clubsPerso[c.id] = { lat: g.lat, lon: g.lon, acc: g.acc };
-  sauver(); renderReglages(); toast('✓ Position de ' + c.nom + ' enregistrée');
+  sauver(); renderReglages(); synchroniserReglages(); island(c.nom + ' enregistré', 'Précision ±' + g.acc + ' m', 'pin', 'var(--red)');
 };
+/** Envoie domicile et positions de clubs au Sheet (utilisés par les raccourcis iOS) */
+function synchroniserReglages() {
+  if (!reglages.url || !reglages.code) return;
+  fetch(reglages.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ code: reglages.code, evenements: [], reglages: { domicile: reglages.domicile, clubsPerso: reglages.clubsPerso } }) }).catch(function () {});
+}
 $('btn-csv').onclick = exporterCSV;
-$('btn-restore').onclick = restaurer;
+$('btn-restore').onclick = function () { recuperer(false); };
 
 window.addEventListener('online', function () { synchroniser(true); recuperer(true); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { rafraichir(); synchroniser(true).then(function () { recuperer(true); }); } });

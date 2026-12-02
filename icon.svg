@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0b0b0c"/>
-  <circle cx="256" cy="230" r="128" fill="none" stroke="#ff3b30" stroke-width="30"/>
-  <path d="M256 160v72l48 32" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="256" y="452" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="70" fill="#fff"><tspan font-weight="900">BODY</tspan><tspan font-weight="300">HIT</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6259"/><stop offset="1" stop-color="#E8241A"/></linearGradient></defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <circle cx="512" cy="512" r="290" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="84"/>
+  <circle cx="512" cy="512" r="290" fill="none" stroke="#fff" stroke-width="84" stroke-linecap="round" stroke-dasharray="1275 2000" transform="rotate(-90 512 512)"/>
+  <path d="M512 380v140l88 56" fill="none" stroke="#fff" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

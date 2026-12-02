@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pointage">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Pointage BODYHIT</title>
+<style>
+  :root {
+    --bg: #0b0b0c; --card: #17171a; --card2: #202024; --line: #2c2c31;
+    --txt: #f4f4f5; --mute: #9a9aa3; --acc: #ff3b30; --ok: #30d158; --warn: #ffd60a; --info: #64d2ff;
+    --r: 18px; --safe-b: env(safe-area-inset-bottom); --safe-t: env(safe-area-inset-top);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  body { padding: calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 92px); min-height: 100vh; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 8px 0 14px; }
+  h1 b { font-weight: 900; } h1 span { font-weight: 300; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 22px 4px 8px; font-weight: 600; }
+  .card { background: var(--card); border-radius: var(--r); padding: 16px; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .between { justify-content: space-between; }
+  .mute { color: var(--mute); } .small { font-size: 13px; } .big { font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--card2); font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.acc { background: var(--acc); } .dot.info { background: var(--info); }
+
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .btn { width: 100%; padding: 18px; border-radius: var(--r); font-size: 18px; font-weight: 700; background: var(--card2); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn.primary { background: var(--acc); color: #fff; }
+  .btn.ok { background: var(--ok); color: #04210c; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); font-weight: 600; font-size: 16px; padding: 14px; }
+  .btn:active { transform: scale(.98); opacity: .9; }
+  .btn[disabled] { opacity: .5; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid2 .btn { margin: 0; }
+
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(18,18,20,.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line); padding: 6px 4px calc(var(--safe-b) + 6px); z-index: 10; }
+  nav button { flex: 1; background: none; padding: 6px 0; font-size: 11px; color: var(--mute); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.on { color: var(--acc); }
+  .page { display: none; } .page.on { display: block; }
+
+  .list { background: var(--card); border-radius: var(--r); overflow: hidden; margin-bottom: 12px; }
+  .item { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
+  .item:last-child { border-bottom: 0; }
+  .item .h { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 48px; }
+  .item .grow { flex: 1; min-width: 0; }
+  .item.tap:active { background: var(--card2); }
+  .seg { border-left: 3px solid var(--line); padding-left: 10px; margin: 6px 0; }
+  .seg.presence { border-color: var(--acc); } .seg.trajet { border-color: var(--info); } .seg.trajet_domicile { border-color: var(--mute); } .seg.pause { border-color: var(--warn); }
+
+  .bar { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; position: relative; }
+  .bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+  .bar i.over { background: var(--warn); }
+  .alert { background: rgba(255,214,10,.12); color: var(--warn); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+
+  .nav-date { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .nav-date button { background: var(--card); width: 44px; height: 44px; border-radius: 50%; font-size: 20px; }
+  .nav-date div { font-weight: 700; text-align: center; }
+  .nav-date div::first-letter, .cap::first-letter { text-transform: uppercase; }
+
+  /* feuille modale */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20; display: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 22px 22px 0 0; z-index: 21;
+    padding: 10px 16px calc(var(--safe-b) + 16px); max-height: 88vh; overflow-y: auto; transform: translateY(105%); transition: transform .25s ease; }
+  .sheet.on { transform: none; } .sheet-bg.on { display: block; }
+  .sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+  .sheet h3 { margin: 4px 0 12px; font-size: 20px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .choice { padding: 10px 14px; border-radius: 12px; background: var(--card2); font-size: 15px; font-weight: 600; }
+  .choice.on { background: var(--acc); color: #fff; }
+  .choice.near { outline: 2px solid var(--ok); }
+  label { display: block; font-size: 13px; color: var(--mute); margin: 10px 2px 6px; }
+  input, select, textarea { width: 100%; font: inherit; color: var(--txt); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  input:focus, textarea:focus { outline: 2px solid var(--acc); border-color: transparent; }
+
+  .toast { position: fixed; left: 50%; top: calc(var(--safe-t) + 12px); transform: translate(-50%, -150%); background: var(--txt); color: var(--bg);
+    padding: 10px 16px; border-radius: 99px; font-weight: 600; z-index: 30; transition: transform .25s; font-size: 15px; max-width: 90vw; text-align: center; }
+  .toast.on { transform: translate(-50%, 0); }
+  .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .kv:last-child { border: 0; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ================= POINTER ================= -->
+<section class="page on" id="p-pointer">
+  <h1><b>BODY</b><span>HIT</span> · Pointage</h1>
+  <div class="card" id="etat"></div>
+  <div id="actions"></div>
+  <div class="row between small mute" style="margin-top:6px">
+    <span id="sync-etat"></span>
+    <button class="pill" id="btn-sync">Synchroniser</button>
+  </div>
+</section>
+
+<!-- ================= JOUR ================= -->
+<section class="page" id="p-jour">
+  <h1>Journée</h1>
+  <div class="nav-date"><button data-dj="-1">‹</button><div id="jour-titre"></div><button data-dj="1">›</button></div>
+  <div class="card" id="jour-resume"></div>
+  <h2>Déroulé</h2>
+  <div class="card" id="jour-segments"></div>
+  <h2>Pointages</h2>
+  <div class="list" id="jour-evts"></div>
+  <button class="btn ghost" id="btn-ajout">+ Ajouter un pointage oublié</button>
+</section>
+
+<!-- ================= SEMAINE ================= -->
+<section class="page" id="p-semaine">
+  <h1>Semaine</h1>
+  <div class="nav-date"><button data-ds="-1">‹</button><div id="sem-titre"></div><button data-ds="1">›</button></div>
+  <div class="card" id="sem-resume"></div>
+  <h2>Jours</h2>
+  <div class="list" id="sem-jours"></div>
+  <h2>Heures supplémentaires</h2>
+  <div class="card">
+    <div class="small mute">Contrat art. 5 : les heures sup sont faites à la demande de l'employeur. Note qui les a demandées et pourquoi.</div>
+    <label for="hs-note">Demandées par / motif</label>
+    <input id="hs-note" placeholder="Ex. Directeur Réseau – remplacement St-Pierre">
+    <button class="btn ghost" id="btn-hs" style="margin-top:10px">Enregistrer</button>
+  </div>
+</section>
+
+<!-- ================= MOIS ================= -->
+<section class="page" id="p-mois">
+  <h1>Mois</h1>
+  <div class="nav-date"><button data-dm="-1">‹</button><div id="mois-titre"></div><button data-dm="1">›</button></div>
+  <div class="card" id="mois-resume"></div>
+  <h2>Temps par club</h2>
+  <div class="card" id="mois-lieux"></div>
+  <h2>Temps par mission</h2>
+  <div class="card" id="mois-missions"></div>
+  <h2>Semaines</h2>
+  <div class="list" id="mois-semaines"></div>
+</section>
+
+<!-- ================= RÉGLAGES ================= -->
+<section class="page" id="p-reglages">
+  <h1>Réglages</h1>
+  <h2>Google Sheet</h2>
+  <div class="card">
+    <label for="r-url">URL de l'application Apps Script (…/exec)</label>
+    <input id="r-url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="r-code">Code secret</label>
+    <input id="r-code" autocapitalize="off" autocorrect="off" placeholder="affiché par la fonction installer()">
+    <div class="grid2" style="margin-top:12px">
+      <button class="btn ghost" id="btn-save-sheet">Enregistrer</button>
+      <button class="btn ghost" id="btn-test">Tester</button>
+    </div>
+  </div>
+  <h2>Domicile</h2>
+  <div class="card">
+    <div id="dom-etat" class="small"></div>
+    <button class="btn ghost" id="btn-dom" style="margin-top:10px">📍 Je suis chez moi : enregistrer ma position</button>
+    <div class="small mute">Sert seulement à calculer les km domicile ↔ club, comptés à part. Reste sur ton téléphone et dans ton Sheet.</div>
+  </div>
+  <h2>Position des clubs</h2>
+  <div class="card">
+    <div class="small mute">Positions calculées d'après les adresses. Une fois sur place, appuie sur le club pour enregistrer sa position exacte et améliorer la détection.</div>
+    <div class="choices" id="calib" style="margin-top:12px"></div>
+  </div>
+  <h2>Données</h2>
+  <div class="card">
+    <button class="btn ghost" id="btn-csv">Exporter en CSV</button>
+    <button class="btn ghost" id="btn-restore">Récupérer l'historique depuis le Sheet</button>
+    <div class="small mute center" id="version"></div>
+  </div>
+</section>
+
+<nav>
+  <button data-p="pointer" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pointer</button>
+  <button data-p="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Jour</button>
+  <button data-p="semaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg>Semaine</button>
+  <button data-p="mois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l5-5 4 3 7-7"/></svg>Mois</button>
+  <button data-p="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 11H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+</nav>
+
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="sheet" id="sheet"><div class="grip"></div><div id="sheet-body"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="calcul.js"></script>
+<script>
+'use strict';
+var VERSION = '1.0.0';
+var OFFSET_MS = 4 * 3600 * 1000;
+var RAYON_CLUB_M = 400;
+
+/* ================= Stockage local ================= */
+var S = {
+  get: function (k, d) { try { var v = localStorage.getItem('pb_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { localStorage.setItem('pb_' + k, JSON.stringify(v)); }
+};
+var evts = S.get('evts', []);
+var aEnvoyer = S.get('queue', []);   // ids pas encore envoyés au Sheet
+var reglages = S.get('reglages', { url: '', code: '', domicile: null, clubsPerso: {} });
+reglages.clubsPerso = reglages.clubsPerso || {};
+
+function sauver() { S.set('evts', evts); S.set('queue', aEnvoyer); S.set('reglages', reglages); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function $(id) { return document.getElementById(id); }
+var H = Calcul.hhmm;
+
+function upsert(ev) {
+  ev.maj = Date.now();
+  var i = evts.findIndex(function (e) { return e.id === ev.id; });
+  if (i >= 0) evts[i] = ev; else evts.push(ev);
+  if (aEnvoyer.indexOf(ev.id) < 0) aEnvoyer.push(ev.id);
+  sauver();
+  synchroniser();
+  rafraichir();
+}
+
+/* ================= Dates ================= */
+function aujourdhui() { return Calcul.cleJour(Date.now()); }
+function dateLongue(d) {
+  return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+function dateCourte(d) {
+  return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+function moisLong(m) { return new Date(m + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+/** "2026-12-07" + "08:15" (heure de La Réunion) -> ms */
+function versMs(date, heure) { return Date.parse(date + 'T' + heure + ':00+04:00'); }
+
+/* ================= GPS ================= */
+function lireGPS() {
+  return new Promise(function (ok) {
+    if (!navigator.geolocation) return ok({ erreur: 'GPS indisponible' });
+    navigator.geolocation.getCurrentPosition(
+      function (p) { ok({ lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }); },
+      function (e) { ok({ erreur: e.code === 1 ? 'Localisation refusée' : 'Position introuvable' }); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
+  });
+}
+
+/* ================= État courant ================= */
+function etatDuJour() {
+  var j = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (x) { return x.date === aujourdhui(); })[0];
+  var duJour = evts.filter(function (e) { return !e.supprime && e.type !== 'HS_DEMANDE' && Calcul.cleJour(e.t) === aujourdhui(); })
+    .sort(function (a, b) { return a.t - b.t; });
+  var dernier = duJour[duJour.length - 1];
+  var phase = 'debut';                     // pas encore commencé
+  if (j && j.enCours) phase = j.enCours.type === 'pause' ? 'pause' : j.enCours.type; // presence | trajet | pause
+  if (dernier && dernier.type === 'RETOUR_DOMICILE') phase = 'fini';
+  // lieu en cours même pendant une pause
+  var lieuCourant = null;
+  duJour.forEach(function (e) { if (e.type === 'ARRIVEE') lieuCourant = e.lieu; if (e.type === 'DEPART' || e.type === 'RETOUR_DOMICILE') lieuCourant = null; });
+  return { jour: j, phase: phase, lieu: lieuCourant, dernier: dernier, nb: duJour.length };
+}
+
+/* ================= Écran Pointer ================= */
+function renderPointer() {
+  var st = etatDuJour();
+  var j = st.jour;
+  var txt = { debut: 'Journée pas commencée', presence: 'Au club', trajet: 'En déplacement', pause: 'En pause', fini: 'Journée terminée' }[st.phase];
+  var dot = { debut: '', presence: 'acc', trajet: 'info', pause: 'warn', fini: 'ok' }[st.phase];
+  var detail = '';
+  if (j && j.enCours) {
+    var depuis = Calcul.heureLocale(j.enCours.depuis);
+    if (j.enCours.type === 'presence') detail = esc(j.enCours.lieu) + ' depuis ' + depuis + (j.enCours.mission ? ' · ' + esc(j.enCours.mission) : '');
+    if (j.enCours.type === 'trajet') detail = 'Parti de ' + esc(j.enCours.de) + ' à ' + depuis;
+    if (j.enCours.type === 'pause') detail = 'Depuis ' + depuis + (st.lieu ? ' · ' + esc(st.lieu) : '');
+  }
+  $('etat').innerHTML =
+    '<div class="row between"><span class="pill"><span class="dot ' + dot + '"></span>' + txt + '</span>' +
+    '<span class="small mute">' + dateLongue(aujourdhui()) + '</span></div>' +
+    (detail ? '<div style="margin-top:10px;font-weight:600">' + detail + '</div>' : '') +
+    '<div class="row between" style="margin-top:12px;align-items:flex-end">' +
+    '<div><div class="big">' + H(j ? j.travailMin : 0) + '</div><div class="small mute">travaillées aujourd\'hui</div></div>' +
+    '<div style="text-align:right" class="small"><div class="num">' + (j ? j.kmPro : 0) + ' km pro</div>' +
+    '<div class="mute num">' + H(semaineCourante().travailMin) + ' / 35:00 sem.</div></div></div>' +
+    (j && j.anomalies.length ? '<div class="alert">⚠︎ ' + j.anomalies.map(esc).join('<br>⚠︎ ') + '</div>' : '');
+
+  var a = '';
+  if (st.phase === 'debut' || st.phase === 'fini') {
+    a += '<button class="btn" data-act="DEPART_DOMICILE">🏠 Départ du domicile</button>';
+    a += '<button class="btn primary" data-act="ARRIVEE">📍 Arrivée dans un club</button>';
+  } else if (st.phase === 'presence') {
+    a += '<button class="btn primary" data-act="DEPART">🚗 Départ de ' + esc(st.lieu) + '</button>';
+    a += '<button class="btn" data-act="PAUSE">☕️ Début de pause</button>';
+  } else if (st.phase === 'pause') {
+    a += '<button class="btn ok" data-act="REPRISE">▶︎ Fin de pause</button>';
+  } else if (st.phase === 'trajet') {
+    a += '<button class="btn primary" data-act="ARRIVEE">📍 Arrivée dans un club</button>';
+    a += '<div class="grid2"><button class="btn" data-act="RETOUR_DOMICILE">🏠 Retour domicile</button><button class="btn" data-act="PAUSE">☕️ Pause</button></div>';
+  }
+  if (st.phase === 'presence') a += '<button class="btn ghost" data-act="RETOUR_DOMICILE">🏠 Retour domicile (fin de journée)</button>';
+  $('actions').innerHTML = a;
+}
+
+function semaineCourante() {
+  var lundi = Calcul.lundiDe(aujourdhui());
+  var jours = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (j) { return j.date >= lundi && j.date <= Calcul.ajouterJours(lundi, 6); });
+  return Calcul.parSemaine(jours, evts)[0] || { travailMin: 0 };
+}
+
+/* ================= Actions de pointage ================= */
+var enCoursGPS = false;
+async function pointer(type) {
+  if (enCoursGPS) return;
+  enCoursGPS = true;
+  toast('📡 Localisation…', 20000);
+  var gps = await lireGPS();
+  enCoursGPS = false;
+  toast(gps.erreur ? '⚠︎ ' + gps.erreur + ' : pointage sans GPS' : '📍 Position ±' + gps.acc + ' m', 1800);
+  var st = etatDuJour();
+  var ev = { id: uid(), t: Date.now(), type: type };
+  if (!gps.erreur) { ev.lat = gps.lat; ev.lon = gps.lon; ev.acc = gps.acc; } else ev.gps = gps.erreur;
+
+  if (type === 'ARRIVEE') return feuilleArrivee(ev, gps);
+  if (type === 'DEPART') ev.lieu = st.lieu;
+  if (type === 'PAUSE' || type === 'REPRISE') ev.lieu = st.lieu || '';
+  upsert(ev);
+  toast('✓ ' + Calcul.LIBELLES[type] + ' à ' + Calcul.heureLocale(ev.t));
+}
+
+function feuilleArrivee(ev, gps) {
+  var proche = gps.erreur ? null : Calcul.clubProche(gps.lat, gps.lon, reglages.clubsPerso);
+  var choisi = proche && proche.distanceM <= RAYON_CLUB_M ? proche.club.nom : null;
+  var mission = 'Pilotage / contrôle';
+  var html = '<h3>Arrivée · ' + Calcul.heureLocale(ev.t) + '</h3>';
+  if (proche) html += '<div class="small mute" style="margin-bottom:10px">Club le plus proche : <b>' + esc(proche.club.nom) + '</b> (' +
+    (proche.distanceM < 1000 ? proche.distanceM + ' m' : (proche.distanceM / 1000).toFixed(1) + ' km') + ')' +
+    (choisi ? ' ✓' : '') + '</div>';
+  else html += '<div class="alert" style="margin:0 0 10px">' + esc(gps.erreur) + '. Choisis le lieu.</div>';
+  html += '<label>Lieu</label><div class="choices" id="ch-lieu">' +
+    Calcul.CLUBS.map(function (c) {
+      return '<button class="choice' + (c.nom === choisi ? ' on' : '') + (proche && c.nom === proche.club.nom ? ' near' : '') + '" data-v="' + esc(c.nom) + '">' + esc(c.nom) + '</button>';
+    }).join('') + '<button class="choice" data-v="__autre">Autre lieu…</button></div>' +
+    '<div id="autre-wrap" style="display:none"><input id="autre-nom" placeholder="Nom du lieu (siège, fournisseur, événement…)"></div>' +
+    '<label>Mission</label><div class="choices" id="ch-mis">' +
+    Calcul.MISSIONS.map(function (m) { return '<button class="choice' + (m === mission ? ' on' : '') + '" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join('') +
+    '</div><label for="arr-note">Note (facultatif)</label><input id="arr-note" placeholder="Ex. remplacement de …">' +
+    '<button class="btn primary" id="arr-ok" style="margin-top:16px">Valider l\'arrivée</button>';
+  ouvrirFeuille(html);
+  choix('ch-lieu', function (v) { choisi = v; $('autre-wrap').style.display = v === '__autre' ? 'block' : 'none'; if (v === '__autre') $('autre-nom').focus(); });
+  choix('ch-mis', function (v) { mission = v; });
+  $('arr-ok').onclick = function () {
+    var lieu = choisi === '__autre' ? $('autre-nom').value.trim() : choisi;
+    if (!lieu) return toast('Choisis un lieu');
+    ev.lieu = lieu; ev.mission = mission; ev.note = $('arr-note').value.trim();
+    if (choisi === '__autre') ev.autreLieu = true;
+    fermerFeuille();
+    upsert(ev);
+    toast('✓ Arrivée à ' + lieu + ' · ' + Calcul.heureLocale(ev.t));
+  };
+}
+
+function choix(id, cb) {
+  var box = $(id);
+  box.onclick = function (e) {
+    var b = e.target.closest('.choice'); if (!b) return;
+    box.querySelectorAll('.choice').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on'); cb(b.dataset.v);
+  };
+}
+
+/* ================= Écran Jour ================= */
+var jourVu = aujourdhui();
+function renderJour() {
+  $('jour-titre').textContent = dateLongue(jourVu);
+  var j = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (x) { return x.date === jourVu; })[0];
+  if (!j) {
+    $('jour-resume').innerHTML = '<div class="mute center">Aucun pointage ce jour.</div>';
+    $('jour-segments').innerHTML = '<div class="mute small">—</div>';
+  } else {
+    $('jour-resume').innerHTML =
+      '<div class="row between"><div><div class="big">' + H(j.travailMin) + '</div><div class="small mute">heures travaillées</div></div>' +
+      '<div class="small" style="text-align:right"><div>Clubs ' + H(j.presenceMin) + '</div><div>Trajets ' + H(j.trajetProMin) + '</div><div>Pauses −' + H(j.pauseMin) + '</div></div></div>' +
+      '<div class="kv small" style="margin-top:10px"><span class="mute">Km pro (véhicule de service)</span><b class="num">' + j.kmPro + ' km</b></div>' +
+      '<div class="kv small"><span class="mute">Km domicile ↔ club (à part)</span><span class="num">' + j.kmDomicile + ' km</span></div>' +
+      (j.anomalies.length ? '<div class="alert">⚠︎ ' + j.anomalies.map(esc).join('<br>⚠︎ ') + '</div>' : '');
+    $('jour-segments').innerHTML = j.segments.slice().sort(function (a, b) { return a.debut - b.debut; }).map(function (s) {
+      var plage = Calcul.heureLocale(s.debut) + ' → ' + (s.fin ? Calcul.heureLocale(s.fin) : '?');
+      var t = s.type === 'presence' ? '<b>' + esc(s.lieu) + '</b>' + (s.mission ? ' · ' + esc(s.mission) : '') + (s.ouvert ? ' <span class="mute">(en cours)</span>' : '')
+        : s.type === 'pause' ? 'Pause'
+        : esc(s.de) + ' → ' + esc(s.vers) + (s.type === 'trajet_domicile' ? ' <span class="mute">(domicile)</span>' : '');
+      var droite = (s.min ? H(s.min) : '') + (s.km != null && s.type !== 'presence' ? ' · ' + s.km + ' km' : '');
+      return '<div class="seg ' + s.type + '"><div class="row between"><span>' + t + '</span><span class="small num">' + droite + '</span></div><div class="small mute num">' + plage + '</div></div>';
+    }).join('') || '<div class="mute small">—</div>';
+  }
+  var liste = evts.filter(function (e) { return !e.supprime && e.type !== 'HS_DEMANDE' && Calcul.cleJour(e.t) === jourVu; }).sort(function (a, b) { return a.t - b.t; });
+  $('jour-evts').innerHTML = liste.map(function (e) {
+    return '<div class="item tap" data-id="' + e.id + '"><span class="h">' + Calcul.heureLocale(e.t) + '</span><div class="grow"><div>' +
+      esc(Calcul.LIBELLES[e.type]) + (e.lieu ? ' · <b>' + esc(e.lieu) + '</b>' : '') + '</div><div class="small mute">' +
+      [e.mission, e.note, e.manuel ? 'saisi à la main' : (e.acc != null ? 'GPS ±' + e.acc + ' m' : (e.gps || ''))].filter(Boolean).map(esc).join(' · ') +
+      '</div></div><span class="mute">›</span></div>';
+  }).join('') || '<div class="item mute">Aucun pointage</div>';
+}
+
+function feuilleEdition(ev, nouveau) {
+  var date = Calcul.cleJour(ev.t), heure = Calcul.heureLocale(ev.t);
+  var types = ['DEPART_DOMICILE', 'ARRIVEE', 'DEPART', 'PAUSE', 'REPRISE', 'RETOUR_DOMICILE'];
+  var html = '<h3>' + (nouveau ? 'Ajouter un pointage' : 'Modifier le pointage') + '</h3>' +
+    '<label>Type</label><select id="ed-type">' + types.map(function (t) { return '<option value="' + t + '"' + (t === ev.type ? ' selected' : '') + '>' + Calcul.LIBELLES[t] + '</option>'; }).join('') + '</select>' +
+    '<div class="grid2"><div><label>Date</label><input type="date" id="ed-date" value="' + date + '"></div><div><label>Heure</label><input type="time" id="ed-heure" value="' + heure + '"></div></div>' +
+    '<label>Lieu</label><select id="ed-lieu"><option value="">—</option>' + Calcul.CLUBS.map(function (c) { return '<option' + (c.nom === ev.lieu ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') +
+    (ev.lieu && !Calcul.club(ev.lieu) ? '<option selected>' + esc(ev.lieu) + '</option>' : '') + '</select>' +
+    '<label>Mission</label><select id="ed-mis"><option value="">—</option>' + Calcul.MISSIONS.map(function (m) { return '<option' + (m === ev.mission ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>' +
+    '<label>Note</label><input id="ed-note" value="' + esc(ev.note || '') + '">' +
+    (!nouveau && ev.acc != null ? '<div class="small mute" style="margin-top:8px">Position GPS d\'origine : ' + ev.lat + ', ' + ev.lon + ' (±' + ev.acc + ' m)</div>' : '') +
+    '<button class="btn primary" id="ed-ok" style="margin-top:16px">Enregistrer</button>' +
+    (nouveau ? '' : '<button class="btn ghost" id="ed-del" style="color:var(--acc)">Supprimer ce pointage</button>');
+  ouvrirFeuille(html);
+  $('ed-ok').onclick = function () {
+    var t = versMs($('ed-date').value, $('ed-heure').value);
+    if (isNaN(t)) return toast('Date ou heure invalide');
+    var c = Object.assign({}, ev, { type: $('ed-type').value, t: t, lieu: $('ed-lieu').value, mission: $('ed-mis').value, note: $('ed-note').value.trim() });
+    if (nouveau || t !== ev.t) c.manuel = true;
+    if (c.type === 'ARRIVEE' && !c.lieu) return toast('Choisis un lieu pour une arrivée');
+    fermerFeuille(); upsert(c); jourVu = Calcul.cleJour(t); rafraichir(); toast('✓ Enregistré');
+  };
+  if ($('ed-del')) $('ed-del').onclick = function () {
+    if (!confirm('Supprimer ce pointage ?')) return;
+    fermerFeuille(); upsert(Object.assign({}, ev, { supprime: true })); toast('Pointage supprimé');
+  };
+}
+
+/* ================= Écran Semaine ================= */
+var lundiVu = Calcul.lundiDe(aujourdhui());
+function renderSemaine() {
+  var dim = Calcul.ajouterJours(lundiVu, 6);
+  var cle = Calcul.cleSemaine(lundiVu);
+  $('sem-titre').textContent = 'Sem. ' + cle.split('-S')[1] + ' · ' + dateCourte(lundiVu) + ' → ' + dateCourte(dim);
+  var jours = Calcul.calculerJours(evts, reglages, Date.now()).filter(function (j) { return j.date >= lundiVu && j.date <= dim; });
+  var s = Calcul.parSemaine(jours, evts)[0] || { travailMin: 0, ecartMin: -Calcul.CONTRAT_MIN, hsMin: 0, hs25Min: 0, hs50Min: 0, kmPro: 0, kmDomicile: 0 };
+  var pct = Math.min(100, s.travailMin / Calcul.CONTRAT_MIN * 100);
+  $('sem-resume').innerHTML =
+    '<div class="row between"><div><div class="big">' + H(s.travailMin) + '</div><div class="small mute">sur 35:00 prévues au contrat</div></div>' +
+    '<div style="text-align:right"><div class="pill"><span class="dot ' + (s.ecartMin > 0 ? 'warn' : 'ok') + '"></span>' + (s.ecartMin > 0 ? '+' : '') + H(s.ecartMin) + '</div></div></div>' +
+    '<div class="bar"><i class="' + (s.hsMin > 0 ? 'over' : '') + '" style="width:' + pct + '%"></i></div>' +
+    '<div class="kv small"><span class="mute">Heures sup à +25 % (36e–43e h)</span><b class="num">' + H(s.hs25Min) + '</b></div>' +
+    '<div class="kv small"><span class="mute">Heures sup à +50 % (au-delà)</span><b class="num">' + H(s.hs50Min) + '</b></div>' +
+    '<div class="kv small"><span class="mute">Km pro</span><b class="num">' + s.kmPro + ' km</b></div>' +
+    '<div class="kv small"><span class="mute">Km domicile</span><span class="num">' + s.kmDomicile + ' km</span></div>';
+  var html = '';
+  for (var i = 0; i < 7; i++) {
+    var d = Calcul.ajouterJours(lundiVu, i);
+    var j = jours.filter(function (x) { return x.date === d; })[0];
+    html += '<div class="item tap" data-jour="' + d + '"><div class="grow"><div class="cap">' + dateCourte(d) + '</div><div class="small mute">' +
+      (j ? esc(j.parcours.join(' → ') || '—') + (j.anomalies.length ? ' · ⚠︎' : '') : (i === 6 ? 'Dimanche' : '—')) + '</div></div>' +
+      '<div style="text-align:right"><div class="num"><b>' + (j ? H(j.travailMin) : '') + '</b></div><div class="small mute num">' + (j && j.kmPro ? j.kmPro + ' km' : '') + '</div></div></div>';
+  }
+  $('sem-jours').innerHTML = html;
+  var hs = evts.filter(function (e) { return e.id === 'hs_' + cle && !e.supprime; })[0];
+  $('hs-note').value = hs ? hs.note : '';
+}
+
+/* ================= Écran Mois ================= */
+var moisVu = aujourdhui().slice(0, 7);
+function renderMois() {
+  $('mois-titre').textContent = moisLong(moisVu);
+  var tous = Calcul.calculerJours(evts, reglages, Date.now());
+  var sems = Calcul.parSemaine(tous, evts);
+  var m = Calcul.parMois(tous, sems).filter(function (x) { return x.cle === moisVu; })[0] ||
+    { travailMin: 0, hsMin: 0, kmPro: 0, kmDomicile: 0, nbJours: 0, parLieu: {}, parMission: {} };
+  $('mois-resume').innerHTML =
+    '<div class="row between"><div><div class="big">' + H(m.travailMin) + '</div><div class="small mute">' + m.nbJours + ' jours travaillés</div></div>' +
+    '<div style="text-align:right"><div class="num"><b>' + m.kmPro + ' km</b> pro</div><div class="small mute num">' + m.kmDomicile + ' km domicile</div></div></div>' +
+    '<div class="kv small" style="margin-top:10px"><span class="mute">Heures sup (semaines finissant ce mois)</span><b class="num">' + H(m.hsMin) + '</b></div>';
+  function barres(obj) {
+    var tot = Object.keys(obj).reduce(function (a, k) { return a + obj[k]; }, 0) || 1;
+    return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; }).map(function (k) {
+      return '<div class="row between small"><span>' + esc(k) + '</span><span class="num">' + H(obj[k]) + '</span></div><div class="bar" style="height:6px;margin:4px 0 10px"><i style="width:' + (obj[k] / tot * 100) + '%;background:var(--acc)"></i></div>';
+    }).join('') || '<div class="mute small">—</div>';
+  }
+  $('mois-lieux').innerHTML = barres(m.parLieu);
+  $('mois-missions').innerHTML = barres(m.parMission);
+  $('mois-semaines').innerHTML = sems.filter(function (s) { return s.au.slice(0, 7) === moisVu || s.du.slice(0, 7) === moisVu; }).map(function (s) {
+    return '<div class="item tap" data-lundi="' + s.du + '"><div class="grow"><div>Sem. ' + s.cle.split('-S')[1] + '</div><div class="small mute">' + dateCourte(s.du) + ' → ' + dateCourte(s.au) + '</div></div>' +
+      '<div style="text-align:right"><b class="num">' + H(s.travailMin) + '</b><div class="small num" style="color:' + (s.hsMin ? 'var(--warn)' : 'var(--mute)') + '">' + (s.hsMin ? '+' + H(s.hsMin) + ' HS' : '') + '</div></div></div>';
+  }).join('') || '<div class="item mute">Aucune semaine</div>';
+}
+
+/* ================= Réglages ================= */
+function renderReglages() {
+  $('r-url').value = reglages.url || '';
+  $('r-code').value = reglages.code || '';
+  $('dom-etat').innerHTML = reglages.domicile ? '✓ Domicile enregistré le ' + new Date(reglages.domicile.le).toLocaleDateString('fr-FR') + ' (±' + reglages.domicile.acc + ' m)'
+    : '<span style="color:var(--warn)">Domicile pas encore enregistré : les km domicile ne seront pas calculés.</span>';
+  $('calib').innerHTML = Calcul.CLUBS.map(function (c) {
+    return '<button class="choice' + (reglages.clubsPerso[c.id] ? ' on' : '') + '" data-id="' + c.id + '">' + (reglages.clubsPerso[c.id] ? '✓ ' : '') + esc(c.nom) + '</button>';
+  }).join('');
+  $('version').textContent = 'Version ' + VERSION + ' · ' + evts.length + ' pointages stockés';
+}
+
+/* ================= Synchronisation Google Sheet ================= */
+var syncEnCours = false;
+async function synchroniser(silencieux) {
+  if (!reglages.url || !reglages.code) { majSync(); return; }
+  if (syncEnCours || !aEnvoyer.length) { majSync(); return; }
+  syncEnCours = true; majSync();
+  var ids = aEnvoyer.slice();
+  var lot = evts.filter(function (e) { return ids.indexOf(e.id) >= 0; });
+  try {
+    var r = await fetch(reglages.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ code: reglages.code, evenements: lot, reglages: { domicile: reglages.domicile } }) });
+    var j = await r.json();
+    if (!j.ok) throw new Error(j.erreur);
+    aEnvoyer = aEnvoyer.filter(function (id) { return ids.indexOf(id) < 0; });
+    S.set('queue', aEnvoyer); S.set('derniereSync', Date.now());
+    if (!silencieux) toast('☁︎ Synchronisé avec le Sheet');
+  } catch (e) {
+    S.set('erreurSync', String(e.message || e));
+    if (!silencieux && navigator.onLine) toast('⚠︎ Sync : ' + (e.message || e));
+  }
+  syncEnCours = false; majSync();
+}
+function majSync() {
+  var el = $('sync-etat'); if (!el) return;
+  if (!reglages.url) { el.innerHTML = '<span class="dot warn" style="display:inline-block"></span> Sheet non configuré (Réglages)'; return; }
+  if (syncEnCours) { el.textContent = '☁︎ Envoi…'; return; }
+  var d = S.get('derniereSync', 0);
+  el.textContent = aEnvoyer.length ? '⏳ ' + aEnvoyer.length + ' pointage(s) en attente d\'envoi' : '☁︎ À jour' + (d ? ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
+}
+
+async function restaurer() {
+  if (!reglages.url || !reglages.code) return toast('Configure d\'abord le Sheet');
+  try {
+    var r = await fetch(reglages.url + '?action=tout&code=' + encodeURIComponent(reglages.code));
+    var j = await r.json(); if (!j.ok) throw new Error(j.erreur);
+    var n = 0;
+    j.evenements.forEach(function (e) {
+      var i = evts.findIndex(function (x) { return x.id === e.id; });
+      if (i < 0) { evts.push(e); n++; }
+      else if ((e.maj || 0) > (evts[i].maj || 0)) { evts[i] = e; n++; }
+    });
+    sauver(); rafraichir(); toast('✓ ' + n + ' pointage(s) récupéré(s)');
+  } catch (e) { toast('⚠︎ ' + (e.message || e)); }
+}
+
+function exporterCSV() {
+  var lignes = [['date', 'heure', 'type', 'lieu', 'mission', 'note', 'latitude', 'longitude', 'precision_m', 'manuel']];
+  evts.filter(function (e) { return !e.supprime && e.type !== 'HS_DEMANDE'; }).sort(function (a, b) { return a.t - b.t; }).forEach(function (e) {
+    lignes.push([Calcul.cleJour(e.t), Calcul.heureLocale(e.t), Calcul.LIBELLES[e.type], e.lieu || '', e.mission || '', e.note || '', e.lat || '', e.lon || '', e.acc || '', e.manuel ? 'oui' : '']);
+  });
+  var csv = '﻿' + lignes.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'pointages-' + aujourdhui() + '.csv';
+  a.click();
+}
+
+/* ================= UI générique ================= */
+var toastTimer;
+function toast(msg, ms) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
+}
+function ouvrirFeuille(html) { $('sheet-body').innerHTML = html; $('sheet').classList.add('on'); $('sheet-bg').classList.add('on'); }
+function fermerFeuille() { $('sheet').classList.remove('on'); $('sheet-bg').classList.remove('on'); }
+
+var pageActive = 'pointer';
+function rafraichir() {
+  if (pageActive === 'pointer') renderPointer();
+  if (pageActive === 'jour') renderJour();
+  if (pageActive === 'semaine') renderSemaine();
+  if (pageActive === 'mois') renderMois();
+  if (pageActive === 'reglages') renderReglages();
+  majSync();
+}
+function aller(p) {
+  pageActive = p;
+  document.querySelectorAll('.page').forEach(function (x) { x.classList.toggle('on', x.id === 'p-' + p); });
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === p); });
+  window.scrollTo(0, 0); rafraichir();
+}
+
+/* ================= Événements ================= */
+document.querySelector('nav').onclick = function (e) { var b = e.target.closest('button'); if (b) aller(b.dataset.p); };
+$('actions').onclick = function (e) { var b = e.target.closest('[data-act]'); if (b) pointer(b.dataset.act); };
+$('btn-sync').onclick = function () { if (!aEnvoyer.length) { toast('Rien à envoyer'); } synchroniser(); };
+$('sheet-bg').onclick = fermerFeuille;
+
+document.querySelector('#p-jour .nav-date').onclick = function (e) { var b = e.target.closest('[data-dj]'); if (b) { jourVu = Calcul.ajouterJours(jourVu, +b.dataset.dj); renderJour(); } };
+$('jour-evts').onclick = function (e) {
+  var it = e.target.closest('[data-id]'); if (!it) return;
+  feuilleEdition(evts.filter(function (x) { return x.id === it.dataset.id; })[0], false);
+};
+$('btn-ajout').onclick = function () {
+  var h = jourVu === aujourdhui() ? Calcul.heureLocale(Date.now()) : '08:00';
+  feuilleEdition({ id: uid(), t: versMs(jourVu, h), type: 'ARRIVEE' }, true);
+};
+
+document.querySelector('#p-semaine .nav-date').onclick = function (e) { var b = e.target.closest('[data-ds]'); if (b) { lundiVu = Calcul.ajouterJours(lundiVu, 7 * b.dataset.ds); renderSemaine(); } };
+$('sem-jours').onclick = function (e) { var it = e.target.closest('[data-jour]'); if (it) { jourVu = it.dataset.jour; aller('jour'); } };
+$('btn-hs').onclick = function () {
+  var cle = Calcul.cleSemaine(lundiVu);
+  upsert({ id: 'hs_' + cle, t: versMs(Calcul.ajouterJours(lundiVu, 6), '12:00'), type: 'HS_DEMANDE', semaine: cle, note: $('hs-note').value.trim(), supprime: !$('hs-note').value.trim() });
+  toast('✓ Enregistré');
+};
+
+document.querySelector('#p-mois .nav-date').onclick = function (e) {
+  var b = e.target.closest('[data-dm]'); if (!b) return;
+  var d = new Date(moisVu + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + +b.dataset.dm); moisVu = d.toISOString().slice(0, 7); renderMois();
+};
+$('mois-semaines').onclick = function (e) { var it = e.target.closest('[data-lundi]'); if (it) { lundiVu = it.dataset.lundi; aller('semaine'); } };
+
+$('btn-save-sheet').onclick = function () {
+  reglages.url = $('r-url').value.trim(); reglages.code = $('r-code').value.trim(); sauver();
+  // tout renvoyer au premier branchement
+  evts.forEach(function (e) { if (aEnvoyer.indexOf(e.id) < 0) aEnvoyer.push(e.id); });
+  S.set('queue', aEnvoyer); toast('✓ Enregistré'); synchroniser();
+};
+$('btn-test').onclick = async function () {
+  var url = $('r-url').value.trim(), code = $('r-code').value.trim();
+  if (!url) return toast('Colle d\'abord l\'URL');
+  try { var r = await fetch(url + '?code=' + encodeURIComponent(code)); var j = await r.json(); toast(j.ok ? '✓ ' + j.message : '⚠︎ ' + j.erreur, 3000); }
+  catch (e) { toast('⚠︎ Connexion impossible', 3000); }
+};
+$('btn-dom').onclick = async function () {
+  toast('📡 Localisation…', 20000);
+  var g = await lireGPS();
+  if (g.erreur) return toast('⚠︎ ' + g.erreur);
+  reglages.domicile = { lat: g.lat, lon: g.lon, acc: g.acc, le: Date.now() };
+  sauver(); renderReglages(); toast('✓ Domicile enregistré (±' + g.acc + ' m)');
+};
+$('calib').onclick = async function (e) {
+  var b = e.target.closest('[data-id]'); if (!b) return;
+  var c = Calcul.CLUBS.filter(function (x) { return x.id === b.dataset.id; })[0];
+  if (!confirm('Tu es bien à l\'intérieur du club ' + c.nom + ' ? Sa position va être remplacée par ta position actuelle.')) return;
+  toast('📡 Localisation…', 20000);
+  var g = await lireGPS();
+  if (g.erreur) return toast('⚠︎ ' + g.erreur);
+  reglages.clubsPerso[c.id] = { lat: g.lat, lon: g.lon, acc: g.acc };
+  sauver(); renderReglages(); toast('✓ Position de ' + c.nom + ' enregistrée');
+};
+$('btn-csv').onclick = exporterCSV;
+$('btn-restore').onclick = restaurer;
+
+window.addEventListener('online', function () { synchroniser(true); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { rafraichir(); synchroniser(true); } });
+setInterval(function () { if (!document.hidden && (pageActive === 'pointer' || pageActive === 'jour')) rafraichir(); }, 30000);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+rafraichir();
+synchroniser(true);
+</script>
+</body>
+</html>
